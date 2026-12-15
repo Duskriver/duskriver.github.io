@@ -89,6 +89,15 @@
           aria-haspopup="dialog"
           hidden
         ></button>
+        <button
+          id="resume-open"
+          type="button"
+          aria-label="拿起唐磊的简历"
+          data-label="Read Tang Lei’s résumé in Chinese"
+          aria-controls="resume-view"
+          aria-haspopup="dialog"
+          hidden
+        ><span data-en="Résumé">简历</span></button>
         <section class="panel" id="home">
           <h1 data-en="Tang Lei’s portfolio">唐磊的作品集</h1>
         </section>
@@ -227,6 +236,14 @@
         aria-label="银河下，两只鹿望着雪丘上的圣诞树。移动鼠标或拖动改变视角，双击切换近景，按 Esc 放回。"
         data-label="Two deer by a Christmas tree beneath the galaxy. Move or drag to tilt, double-click to zoom, Escape to put back."
       ></div>
+      <button type="button" class="put-back" aria-label="放回桌面" data-label="Put back on desk">
+        <svg><use href="#close" /></svg>
+      </button>
+    </dialog>
+    <dialog id="resume-view" aria-label="唐磊的简历" data-label="Tang Lei’s résumé">
+      <div class="card-gesture"></div>
+      <a class="resume-pdf" href="assets/resume.pdf" target="_blank" rel="noopener" autofocus
+        data-en="Click résumé to open PDF ↗">点击简历查看 PDF ↗</a>
       <button type="button" class="put-back" aria-label="放回桌面" data-label="Put back on desk">
         <svg><use href="#close" /></svg>
       </button>

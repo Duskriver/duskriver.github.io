@@ -1088,7 +1088,7 @@ noscript {
 }
 /* The real print is part of the WebGL set. This button tracks it for keyboard
    access and the transparent modal keeps gestures out of the chapter controls. */
-:is(#night-open, #photo-open) {
+:is(#night-open, #photo-open, #resume-open) {
   position: absolute;
   inset: 0 auto auto 0;
   min-width: 44px;
@@ -1096,12 +1096,12 @@ noscript {
   cursor: zoom-in;
   border-radius: 3px;
 }
-:is(#night-open, #photo-open):focus-visible {
+:is(#night-open, #photo-open, #resume-open):focus-visible {
   outline-color: #fff0ca;
 }
 /* A glint on the corner hints at the interaction without another caption. */
 @media (prefers-reduced-motion: no-preference) {
-  body:not(:has(:is(#night-view, #photo-view)[open])) :is(#night-open, #photo-open)::after {
+  body:not(:has(:is(#night-view, #photo-view, #resume-view)[open])) :is(#night-open, #photo-open, #resume-open)::after {
     content: '';
     position: absolute;
     top: 7%;
@@ -1120,13 +1120,13 @@ noscript {
   11% { opacity: 1; scale: 1.12; }
   17% { opacity: 0.82; scale: 0.74; }
 }
-:is(#night-view, #photo-view),
-:is(#night-view, #photo-view)::backdrop {
+:is(#night-view, #photo-view, #resume-view),
+:is(#night-view, #photo-view, #resume-view)::backdrop {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-:is(#night-view, #photo-view) {
+:is(#night-view, #photo-view, #resume-view) {
   position: fixed;
   margin: 0;
   border: 0;
@@ -1165,13 +1165,13 @@ noscript {
   border-color: #fff9;
   color: white;
 }
-body:has(:is(#night-view, #photo-view)[open]) :is(header,footer) {
+body:has(:is(#night-view, #photo-view, #resume-view)[open]) :is(header,footer) {
   opacity: calc(1 - var(--picked, 0));
 }
-body:has(:is(#night-view, #photo-view)[open]) .shade {
+body:has(:is(#night-view, #photo-view, #resume-view)[open]) .shade {
   opacity: calc(1 - var(--rack, 0));
 }
-html:has(:is(#night-view, #photo-view)[open]) {
+html:has(:is(#night-view, #photo-view, #resume-view)[open]) {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -1180,7 +1180,7 @@ html:has(:is(#night-view, #photo-view)[open]) {
     top: max(1.55svh, env(safe-area-inset-top));
   }
 }
-#world[hidden] ~ :is(#night-open, #photo-open) {
+#world[hidden] ~ :is(#night-open, #photo-open, #resume-open) {
   border: .27rem solid #f2e6ce;
   border-bottom-width: .67rem;
   background-position: center 66%;
@@ -1262,4 +1262,45 @@ body:not(:has(#photo-view[open])) #photo-open::after {
 @media (1.08 < aspect-ratio < 1.55), (aspect-ratio > 1.08) and (max-width: 1120px) {
   #photo-view .sound { left: 2.4vw; }
   #photo-view .sound .bars { display: none; }
+}
+
+#resume-open span {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -4px);
+  padding: .22rem .75rem;
+  border-radius: 2px;
+  background: #241910ed;
+  color: var(--paper);
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+body:not(:has(dialog[open])) #resume-open:is(:hover,:focus-visible) span {
+  opacity: 1;
+}
+body:not(:has(#resume-view[open])) #resume-open::after {
+  animation-delay: .45s;
+  right: 10%;
+}
+#world[hidden] ~ #resume-open {
+  border: none;
+  background-size: cover;
+}
+.resume-pdf {
+  position: absolute;
+  left: 50%;
+  bottom: max(0px, 4svh - 1.25rem);
+  transform: translateX(-50%);
+  color: var(--paper);
+  font-size: clamp(.75rem, 2.25svh, .9375rem);
+  line-height: min(8svh, 2.5rem);
+  white-space: nowrap;
+  opacity: var(--controls, 0);
+}
+.resume-pdf:hover {
+  text-decoration: underline;
+  text-underline-offset: .22em;
 }
