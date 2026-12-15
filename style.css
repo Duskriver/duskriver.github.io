@@ -1146,6 +1146,32 @@ noscript {
   outline: none;
   cursor: zoom-out;
 }
+#night-stack {
+  position: absolute;
+  inset-inline: 0;
+  /* Follow the print's lower edge on tall screens. */
+  top: min(96.5%, 50% + 56vw + 2.375rem);
+  transform: translateY(-50%);
+  text-align: center;
+  color: var(--paper);
+  font-size: clamp(.6875rem, min(3.2vw, 2.15svh), .9375rem);
+  letter-spacing: .025em;
+  text-shadow: 0 1px 5px #0c0908;
+  opacity: var(--controls, 0);
+  pointer-events: none;
+}
+#night-stack span:not([data-en]) {
+  margin-inline: .32em;
+  color: #e4bb85;
+}
+@media (max-width: 480px) {
+  #night-stack:lang(en) {
+    letter-spacing: normal;
+  }
+  #night-stack:lang(en) span:not([data-en]) {
+    margin-inline: .08em;
+  }
+}
 .put-back {
   position: absolute;
   right: var(--gutter);
