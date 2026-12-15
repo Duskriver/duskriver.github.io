@@ -2,7 +2,7 @@
 
 以 3D 麦金塔为主角的中英双语作品集。滚轮或触控滑动驱动镜头靠近软驱、移向曲面屏、展示作品，再拉远到联系方式。反向滚动可以回放整个过程。
 
-[访问网站](https://duskriver.github.io/) · [GitHub Pages 发布仓库](https://github.com/Duskriver/duskriver.github.io)
+[访问网站](https://duskriver.github.io/) · [部署记录](https://github.com/Duskriver/duskriver.github.io/actions/workflows/deploy.yml)
 
 ## 预览
 
@@ -61,7 +61,7 @@ Three.js r187 的 `WebGPURenderer` 使用同一套 TSL 节点渲染 WebGPU 和 W
 
 GitHub Actions 在推送到 `main`、手动发布和每 6 小时的定时任务中运行 [同步脚本](site/tools/sync-github.mjs)。脚本读取 dsh-opencode-go 的 GitHub 星数，并分页查询 Duskriver 在 longbridge/nsh 的所有 PR，按 GitHub 的合并时间字段统计已合并数量。每个已合并的 PR 按标题匹配一个分类，未匹配的归入 Other。分类为估算，不影响总数。
 
-构建直接读取 [统计快照](site/src/github-stats.json)，浏览器无需请求 GitHub。定时任务只在发布文件有变化时提交到 Pages 仓库，不改动源码仓库。查询失败或结果不完整时会停止发布并保留线上版本。若公开源码仓库连续 60 天没有活动，[GitHub 可能暂停定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)，可在 Actions 中重新启用。
+构建直接读取 [统计快照](site/src/github-stats.json)，浏览器无需请求 GitHub。定时任务使用最新统计构建并发布网站，不向仓库提交改动。查询失败或结果不完整时会停止发布并保留线上版本。若公开仓库连续 60 天没有活动，[GitHub 可能暂停定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)，可在 Actions 中重新启用。
 
 本地需要刷新快照时运行 `npm run sync:github && npm run build && npm test`。普通本地构建和测试可离线使用已有快照。
 
@@ -73,9 +73,9 @@ GitHub Actions 在推送到 `main`、手动发布和每 6 小时的定时任务�
 git push origin main
 ```
 
-[Deploy portfolio](https://github.com/Duskriver/duskriver-web/actions/workflows/deploy.yml) 会在每次推送到 `main` 时安装依赖、构建并测试。通过后，工作流将 `site/dist` 同步到 [Pages 仓库](https://github.com/Duskriver/duskriver.github.io) 的 `main` 分支，再核对[线上版本](https://duskriver.github.io/version.txt)是否与源码提交一致。构建或测试失败时，线上版本保持不变。也可以在工作流页面选择 `main` 手动运行。
+[Deploy portfolio](.github/workflows/deploy.yml) 在 `Duskriver/duskriver.github.io` 中安装依赖、更新统计、构建并测试。全部通过后，GitHub Actions 将 `site/dist` 直接发布到 GitHub Pages，再核对[线上版本](https://duskriver.github.io/version.txt)和 `main.js` 的 SHA-256 校验值。构建或测试失败时，线上版本保持不变。
 
-请在源码仓库中修改网站。直接编辑发布仓库的文件可能在下一次同步时被覆盖。部署使用 `production` 环境中的 `PAGES_DEPLOY_KEY`，对应发布仓库的可写部署密钥。该环境仅允许 `main` 分支发布。
+GitHub Pages 的发布来源设为 GitHub Actions，`github-pages` 环境只允许 `main` 分支发布。需要手动发布时，在[工作流页面](https://github.com/Duskriver/duskriver.github.io/actions/workflows/deploy.yml)选择 `Run workflow` 和 `main`。
 
 ## 内容依据
 
