@@ -30,6 +30,9 @@ await build({
     },
   ],
   define: {
+    __AME_PREVIEW__: JSON.stringify(
+      'data:image/webp;base64,' + (await readFile(at('../src/ame.webp'))).toString('base64')
+    ),
     __RESUME_PREVIEW__: await thumbnail(resume),
     __CARD_PREVIEW__: await thumbnail(cover),
     __WALL_PREVIEW__: await thumbnail(at('../dist/assets/' + photos[0])),

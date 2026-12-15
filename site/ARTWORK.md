@@ -12,6 +12,8 @@
 
 键盘左侧的[简历](src/resume.js)与星空卡片共用拿起、倾斜和放回的动作。纸张贴图和 [PDF](dist/assets/resume.pdf) 均由作者提供的[简历原稿](src/resume.html)按 A4 打印样式导出。
 
+[红蓝掌机](src/ame.js)参照 Nintendo Switch OLED 的外形，用 Three.js 曲线、挤出和旋转几何体建模。屏幕上的[暮色小巷](src/ame.webp)取自作者的[《雨上がり》开场截图](https://github.com/Duskriver/ameagari/blob/main/ref/start.jpg)，居中裁到 16∶9。平面版的[掌机图](dist/assets/handheld.webp)由同一模型渲染。
+
 ## 星河之下
 
 木托上的卡片来自作者提供的《星河之下.html》。原页的参考画作注明为 oexya。[封面](src/night.webp)取自该页面渲染的竖幅画面。原页中的 304,991 个高斯点按原顺序保存在 `dist/assets/night-data.js` 中。

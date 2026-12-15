@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu';
 import { Parts, makeArt } from './machine.js';
+import { placement as handheld } from './ame.js';
 import { wallZ } from './studio.js';
 
 // A groove through a brass-trimmed walnut block holds the print by its lower edge.
@@ -54,6 +55,11 @@ function shadows(stand) {
       }
       c.restore();
     }
+    // A broad shadow underneath the kickstand and a narrow one at the lower rim.
+    const { x: cx, z: cz, yaw } = handheld;
+    cast(cx + 0.07, cz - 0.15, 2.08, 0.54, 0.14, 0.72, 0.67, yaw);
+    cast(cx, cz, 1.76, 0.46, 0.08, 0.25, 0.85, yaw);
+    cast(cx + Math.sin(yaw) * 0.226, cz + Math.cos(yaw) * 0.226, 1.71, 0.102, 0.04, 0.075, 0.96, yaw);
     cast(0.17, -0.25, 2.7, 2.72, 0.39, 1.84, 0.72);
     cast(0, -0.04, 2.53, 2.55, 0.075, 0.27, 0.94);
     cast(-0.09, 2.61, 3.38, 1.38, 0.11, 0.47, 0.69);

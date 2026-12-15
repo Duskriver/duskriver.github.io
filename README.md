@@ -11,6 +11,7 @@
 - 点击底部进度条，或按左右方向键、Page Up 和 Page Down 跳转章节。点击左上角的电脑图标可回到首页。Home 和 End 分别回到开头和结尾。
 - 点击麦金塔屏幕可以进入作品、放大项目实机图或切换开源仓库。大图支持左右方向键，按 Esc 关闭。
 - 点击左上墙面的照片，或用 Tab 选中后按 Enter。点击照片可看下一张，也可使用两侧箭头、键盘左右键或左右滑动循环浏览。移动鼠标时照片会随指针轻微倾斜。点击背景、右上角的关闭按钮或按 Esc，当前照片会飞回墙上。再次打开时继续浏览，刷新页面后从第 1 张开始。切换时相纸轻晃，在侧面对着镜头的一刻换图。相册左上角可关闭默认开启的音效。
+- 点击简历后方的红蓝掌机，或用 Tab 选中后按 Enter，在新标签页打开[《雨上がり》暮色小巷](https://duskriver.github.io/ameagari/)。掌机屏幕展示实机截图。
 - 点击键盘左侧的简历，或用 Tab 选中后按 Enter。移动鼠标或用手指拖动可以倾斜纸张。再点纸面或按 Enter，在新标签页打开单页 PDF。点击背景、右上角的关闭按钮或按 Esc 放回。
 - 点击鼠标线右侧木托上的《星河之下》，卡片会飞到屏幕中央。移动鼠标或用手指拖动可以转动卡片，双击切换近景，滚轮或双指缩放。点击背景、右上角的关闭按钮或按 Esc 可放回卡片。
 - 键盘操作时，按 Tab 选中卡片，再按 Enter 打开。方向键改变倾角，空格暂停或继续星空动画，Enter 切换近景，R 复位。开启「减少动态效果」时，卡片直接居中并静止。
@@ -37,6 +38,7 @@ Three.js r187 的 `WebGPURenderer` 使用同一套 TSL 节点渲染 WebGPU 和 W
 | [site/src/direction.js](site/src/direction.js) | 手写节奏、镜头关键帧、转场停靠区间和曲线插值 |
 | [site/src/display.js](site/src/display.js) | 手写笔迹、开机画面与屏幕内容 |
 | [site/src/scene.js](site/src/scene.js) | 透视相机、软盘轨迹和屏幕点击判定 |
+| [site/src/ame.js](site/src/ame.js) 和 [ame.webp](site/src/ame.webp) | 桌面掌机、屏幕截图与链接点击区域 |
 | [site/src/desk.js](site/src/desk.js) | 书桌物件、墙上照片的阴影、接触阴影和横竖屏摆放 |
 | [album.js](site/src/album.js)、[photo.js](site/src/photo.js) 和 [chimes.js](site/src/chimes.js) | 相册顺序与加载、照片材质、晃动换片和音效 |
 | [resume.html](site/src/resume.html)、[resume.mjs](site/tools/resume.mjs) 和 [resume.js](site/src/resume.js) | A4 简历原稿、PDF 与纸张贴图导出、纸张模型 |
@@ -51,7 +53,7 @@ Three.js r187 的 `WebGPURenderer` 使用同一套 TSL 节点渲染 WebGPU 和 W
 
 浏览器根据长宽比选择一张 `assets/intro-*.webp` 开场预览，等第一帧渲染后切换到实时场景。四张图来自开场机位，修改场景或墙面照片后如需更换，请同步更新这些静态预览。作品截图在接近对应章节时开始加载，首页停留时无需下载。
 
-构建时使用 sharp 将第 1 张照片和卡片封面的缩略图打包到 `main.js`。鼠标移入、键盘聚焦或打开时加载高清图。墙上相册按 [assets/photos](site/dist/assets/photos) 下的 `1.jpg` 至 `9.jpg` 顺序展示，打开后预载相邻两张。发布后九张照片都可公开访问。开启「减少动态效果」时照片直接切换，平面版使用 CSS 变换实现相同的晃动动作。
+构建时使用 sharp 将掌机画面、第 1 张照片和卡片封面的缩略图打包到 `main.js`。鼠标移入、键盘聚焦或打开时加载高清图。墙上相册按 [assets/photos](site/dist/assets/photos) 下的 `1.jpg` 至 `9.jpg` 顺序展示，打开后预载相邻两张。发布后九张照片都可公开访问。开启「减少动态效果」时照片直接切换，平面版使用 CSS 变换实现相同的晃动动作。
 
 打开卡片时才加载 `assets/night-data.js`（约 6.2 MiB）。实时星空使用 WebGPU 或支持浮点颜色缓冲的 WebGL 2。设备不支持或加载失败时，卡片会保留封面，仍可拿起、倾斜和放回。
 

@@ -370,6 +370,7 @@ function run(now) {
     greeting = helloAt(Math.max(0, now - helloStart), reduce.matches);
   } else helloStart = undefined;
   const livePrint = scene.render({
+    available,
     card,
     photo,
     paper,
@@ -540,6 +541,8 @@ function useFallback() {
   }, { once: true });
   const paper = $('#resume-open');
   paper.style.backgroundImage = 'url(' + thumbnail + ')';
+  const handheld = $('#ame-open');
+  handheld.removeAttribute('style');
   const flat = $('.fallback');
   flat.hidden = false;
   const display = makeDisplay(update);
@@ -552,6 +555,7 @@ function useFallback() {
       });
     },
     render(state) {
+      handheld.hidden = !state.available;
       flat.dataset.mode = state.mode;
       display.draw(state);
       const { motion, lookX, lookY, zoom, updateBounds } = state.card;

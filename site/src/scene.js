@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu';
 import { floor, light } from './studio.js';
 import { buildMachine, floppyDisk } from './machine.js';
+import { makeAme } from './ame.js';
 import { furnish } from './desk.js';
 import { lens, ease, mix, signal } from './direction.js';
 import { makeDisplay } from './display.js';
@@ -38,6 +39,7 @@ export async function createScene(canvas, invalidate, onLost, forceWebGL = false
   const { group, crt } = buildMachine(texture);
   const disk = floppyDisk();
   const desk = furnish(scene);
+  const trackAme = makeAme(scene, camera, canvas, invalidate);
   floor(scene, desk.shadows);
   scene.add(group, disk);
   const print = makePrint(renderer, scene, camera, desk.stand, invalidate);
@@ -121,6 +123,7 @@ export async function createScene(canvas, invalidate, onLost, forceWebGL = false
       live.art.value.needsUpdate = true;
     }
     camera.updateMatrixWorld();
+    trackAme(state.available);
     const card = print.compose(state.card, state.language);
     const picture = photo(state.photo);
     const sheet = resume.compose(state.paper);

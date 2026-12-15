@@ -17,7 +17,11 @@ function difference(a, b) {
 }
 
 async function verify(backend) {
-  const page = await browser.newPage({ viewport: { width: 880, height: 560 }, reducedMotion: 'reduce' });
+  const page = await browser.newPage({
+    viewport: { width: 880, height: 560 },
+    reducedMotion: 'reduce',
+    hasTouch: true,
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error' || message.text().includes('Keeping the printed cover')) {
@@ -63,8 +67,34 @@ async function verify(backend) {
     await page.locator('dialog[open]').waitFor({ state: 'detached' });
   };
   await frame('desk');
+  const handheld = page.locator('#ame-open');
+  for (const target of [handheld, page.locator('#resume-open')]) {
+    await target.hover();
+    assert.equal((await target.textContent()).trim(), '');
+    assert.equal(await target.getAttribute('title'), null);
+    assert(await target.getAttribute('aria-label'));
+  }
+  const demo = 'https://duskriver.github.io/ameagari/';
+  assert.equal(await handheld.getAttribute('href'), demo);
+  assert.equal(await handheld.getAttribute('target'), '_blank');
+  // Verify the outgoing navigation without downloading the external 3D scene.
+  await page.context().route(demo, (route) => route.fulfill({ contentType: 'text/html', body: 'Ameagari' }));
+  async function launchDemo(touch) {
+    const box = await handheld.boundingBox();
+    assert(box && box.width >= 44 && box.height >= 44);
+    assert(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+    assert(box.y + box.height < (await page.locator('#resume-open').boundingBox()).y);
+    const [demoTab] = await Promise.all([
+      page.waitForEvent('popup'),
+      touch ? handheld.tap() : handheld.press('Enter'),
+    ]);
+    await demoTab.waitForURL(demo);
+    await demoTab.close();
+  }
+  await launchDemo(false);
   await open('resume');
   await page.locator('.resume-pdf').waitFor();
+  await handheld.waitFor({ state: 'hidden' });
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.resume-pdf')).opacity === '1');
   assert.equal(page.context().pages().length, 1);
   await frame('resume');
@@ -97,6 +127,12 @@ async function verify(backend) {
     await frame('zoom');
     await close();
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => {
+    const { width } = document.querySelector('#ame-open').getBoundingClientRect();
+    return width > 0 && width < innerWidth / 3;
+  });
+  await launchDemo(true);
   await checkBackend();
   await page.close();
   console.log('Verified', backend);
