@@ -1,62 +1,58 @@
-import * as T from 'three';
+import { abs, dot, log2, max, min, screenUV, sqrt, texture, uniform, vec2, vec3, vec4, mix } from 'three/tsl';
+import { fullscreen } from './materials.js';
+import * as T from 'three/webgpu';
 
 // Render the set and the print separately only during the shot. Sampling
 // the room's colour pyramid prevents the out-of-focus set from bleeding
 // over the sharp edges of the moving card.
 export function makeAperture(renderer, scene, camera) {
-  const room = new T.WebGLRenderTarget(1, 1, {
+  const room = new T.RenderTarget(1, 1, {
     depthTexture: new T.DepthTexture(1, 1),
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
   });
-  const uniforms = {
-    room: { value: room.texture },
-    depth: { value: room.depthTexture },
-    clip: { value: new T.Vector2(camera.near, camera.far) },
-    pixels: { value: new T.Vector2() },
-    tilt: { value: new T.Vector2() },
-    distanceToPrint: { value: 1 },
-    iris: { value: 0 },
-  };
+  const pixels = uniform(new T.Vector2());
+  const tilt = uniform(new T.Vector2());
+  const distanceToPrint = uniform(1),
+    iris = uniform(0);
+  const color = texture(room.texture);
+  const depth = texture(room.depthTexture);
   const screen = new T.Scene();
-  const lens = new T.Camera();
+  const lens = new T.OrthographicCamera();
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
-    new T.ShaderMaterial({
-      uniforms,
-      depthTest: false,
-      depthWrite: false,
-      vertexShader: `
-        varying vec2 vUv;
-        void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-      fragmentShader: `
-        varying vec2 vUv;
-        uniform sampler2D room,depth;
-        uniform vec2 clip, pixels, tilt;
-        uniform float iris, distanceToPrint;
-        void main() {
-          float z=texture2D(depth,vUv).x;
-          float d=clip.x*clip.y / (clip.y-z*(clip.y-clip.x));
-          vec2 uv=vUv-.5;
-          float plane=distanceToPrint*(1.+.37*dot(tilt,uv));
-          float coc=clamp(abs(1.-plane/d),0.,1.);
-          float radius=iris*min(pixels.x,pixels.y)*(.009+.034*coc);
-          float level=max(0.,log2(max(1.,radius*.48)));
-          vec2 delta=radius/pixels;
-          vec2 spin=vec2(1.,0.);
-          vec3 sum=vec3(0.);
-          // Give bright points extra weight across the soft circular aperture.
-          for(int i=0;i<12;i++){
-            vec2 pos=spin*sqrt((float(i)+.5)/12.);
-            vec3 color=textureLod(room,vUv+pos*delta,level).rgb;
-            sum+=color*color;
-            spin=mat2(-.73737,.67549,-.67549,-.73737)*spin;
-          }
-          vec3 c=sqrt(sum/12.);
-          vec3 dusk=c*vec3(.48,.52,.66)+vec3(.011,.017,.041);
-          dusk*=1.-.71*dot(uv,uv);
-          gl_FragColor=vec4(mix(c,dusk,iris),1.);
-        }`,
+    fullscreen(() => {
+      const { near, far } = camera;
+      const z = depth.sample(screenUV).x;
+      const d = z
+        .mul(near - far)
+        .add(far)
+        .reciprocal()
+        .mul(near * far);
+      const uv = screenUV.flipY().sub(0.5);
+      const plane = distanceToPrint.mul(dot(tilt, uv).mul(0.37).add(1));
+      const coc = abs(plane.div(d).oneMinus()).saturate();
+      const radius = iris.mul(min(pixels.x, pixels.y)).mul(coc.mul(0.034).add(0.009));
+      const level = log2(max(1, radius.mul(0.48)));
+      const delta = radius.div(pixels);
+      const sum = vec3(0).toVar();
+      // The same twelve taps in bottom-left coordinates on both backends.
+      let x = 1,
+        y = 0;
+      for (let i = 0; i < 12; i++) {
+        const offset = vec2(x, -y)
+          .mul(Math.sqrt((i + 0.5) / 12))
+          .mul(delta);
+        const tap = color.sample(screenUV.add(offset)).level(level).rgb;
+        sum.addAssign(tap.mul(tap));
+        [x, y] = [-0.73737 * x - 0.67549 * y, 0.67549 * x - 0.73737 * y];
+      }
+      const c = sqrt(sum.div(12));
+      const dusk = c
+        .mul(vec3(0.48, 0.52, 0.66))
+        .add(vec3(0.011, 0.017, 0.041))
+        .mul(dot(uv, uv).mul(0.71).oneMinus());
+      return vec4(mix(c, dusk, iris), 1);
     })
   );
   quad.frustumCulled = false;
@@ -77,10 +73,10 @@ export function makeAperture(renderer, scene, camera) {
     const w = Math.round(width * scale),
       h = Math.round(height * scale);
     room.setSize(w, h);
-    uniforms.pixels.value.set(w, h);
-    uniforms.tilt.value.set(lookX, -lookY);
-    uniforms.iris.value = motion.focus;
-    uniforms.distanceToPrint.value = distance;
+    pixels.value.set(w, h);
+    tilt.value.set(lookX, -lookY);
+    iris.value = motion.focus;
+    distanceToPrint.value = distance;
     // Reuse the blurred set when only the stars are moving.
     const key = [w, h, lookX, lookY].join('|');
     if (progress < 1 || previous !== key) {

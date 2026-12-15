@@ -4,17 +4,19 @@
 
 [机身与外设](src/machine.js)由 Three.js 几何体、轮廓放样和路径曲线生成。键帽、软盘标签、机身铭牌和图标用 Canvas 或 SVG 绘制。外形参考了 [RR Auction 的早期 Macintosh 实物照片](https://www.rrauction.com/auctions/lot-detail/350975307346061-apple-macintosh-128kmacintosh-plus-1mb-computer-user-upgraded-with-original-hardware-and-boxes/)。成品只包含本站实现的模型与材质，尺寸和外设为画面效果做了调整。
 
-[灯光、阴影和玻璃](src/studio.js)使用自定义着色器。[开机与项目画面](src/display.js)绘入 1440 × 1080 纹理，贴在双向弯曲的玻璃上。WebGL 模式下，循环手写动画单独使用 720 × 540 纹理。四张开场预览截取自本站三维场景的第一帧。屏幕菜单为装饰。可交互区域包括整块玻璃、项目标题下方的视图切换按钮与放大按钮。
+[灯光、阴影和玻璃](src/studio.js)使用 Three.js TSL 节点材质。[开机与项目画面](src/display.js)绘入 1440 × 1080 纹理，贴在双向弯曲的玻璃上。WebGPU 和 WebGL 2 模式下，循环手写动画单独使用 720 × 540 纹理。四张开场预览截取自本站三维场景的第一帧。屏幕菜单为装饰。可交互区域包括整块玻璃、项目标题下方的视图切换按钮与放大按钮。
 
 ## 书桌
 
 鼠标线右侧的[木托](src/desk.js)由 Three.js 建模。墙上的[九张照片](dist/assets/photos)由作者提供，按原文件编号排列。[相纸](src/photo.js)与木托卡片共用飞行镜头和景深。[换片动作](src/flight.js)模拟手腕抖动，在纸边朝向镜头的瞬间替换照片。[木纹与百叶窗光影](src/studio.js)按场景坐标生成，运镜时保持在原处。
 
+键盘左侧的[简历](src/resume.js)与星空卡片共用拿起、倾斜和放回的动作。纸张贴图和 [PDF](dist/assets/resume.pdf) 均由作者提供的[简历原稿](src/resume.html)按 A4 打印样式导出。
+
 ## 星河之下
 
 木托上的卡片来自作者提供的《星河之下.html》。原页的参考画作注明为 oexya。[封面](src/night.webp)取自该页面渲染的竖幅画面。原页中的 304,991 个高斯点按原顺序保存在 `dist/assets/night-data.js` 中。
 
-[实时画面](src/night.js)沿用原页的银河旋转、星尘、流星、飘雪和辉光算法，与书桌共用 Three.js 渲染器。[卡片](src/card.js)使用带圆角和厚度的纸张模型。移动鼠标时，卡片转动，画内相机以雪丘为参照产生视差，书桌的[景深](src/aperture.js)随镜头和焦平面变化。
+[实时画面](src/night.js)和[星空投影](src/splats.js)沿用原页的银河旋转、星尘、流星、飘雪和辉光算法，与书桌共用 Three.js 渲染器。[卡片](src/card.js)使用带圆角和厚度的纸张模型。移动鼠标时，卡片转动，画内相机以雪丘为参照产生视差，书桌的[景深](src/aperture.js)随镜头和焦平面变化。
 
 ## 作品实机图
 

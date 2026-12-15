@@ -1,4 +1,20 @@
-import * as T from 'three';
+import {
+  exp,
+  floor,
+  fwidth,
+  min,
+  mix as blend,
+  normalGeometry,
+  smoothstep,
+  texture as sampler,
+  uniform,
+  uv,
+  vec2,
+  vec3,
+  vec4,
+} from 'three/tsl';
+import { surface, grain } from './materials.js';
+import * as T from 'three/webgpu';
 import { light } from './studio.js';
 import { photoSize, photoTilt } from './flight.js';
 import { fly, track } from './projection.js';
@@ -22,68 +38,52 @@ function framing(album, aspect) {
   return size;
 }
 
-function emulsion(uniforms) {
-  return new T.ShaderMaterial({
-    uniforms,
-    transparent: true,
-    vertexShader: `
-      varying vec2 st;
-      varying float front;
-      void main(){
-        st=uv;
-        front=normal.z;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader: `
-      uniform sampler2D picture;
-      uniform float width, border, focus, over, quiet, intensity, glint, speed;
-      varying vec2 st;
-      varying float front;
-      float hash(vec2 p){
-        vec3 q = fract(vec3(p.xyx)*.1031);
-        q += dot(q, q.yzx+33.33);
-        return fract((q.x+q.y)*q.z);
-      }
-      void main() {
-        if(front<.5) {
-          gl_FragColor=vec4(.92,.84,.71,1.);
-          return;
-        }
-        vec2 size=vec2(width,1.);
-        vec2 uv=(st*size-border)/(size-2.*border);
-        vec2 edge=min(st,1.-st)*size;
-        float d=min(edge.x,edge.y)-border;
-        float aa=fwidth(d);
-        vec3 paper=mix(vec3(.91,.825,.684),vec3(1.,.969,.893),focus);
-        paper+=.046*(hash(floor(st*1800.))-.5);
-        vec3 ink=texture2D(picture,uv).rgb;
-        if(speed>0.) {
-          vec2 drag=vec2(.015,-.002)*speed;
-          ink=(ink*2.+texture2D(picture,uv+drag).rgb+texture2D(picture,uv-drag).rgb+
-              texture2D(picture,uv+2.*drag).rgb+texture2D(picture,uv-2.*drag).rgb)/6.;
-        }
-        vec3 c=mix(paper,ink,smoothstep(-aa*.5,aa*.5,d));
-        c*=mix(vec3(1.,.949,.865)*intensity*(1.-quiet),vec3(1.),focus);
-        c+=.075*over;
-        // A narrow reflection crosses the glossy paper on the fast stroke.
-        float beam=st.x-.5+.22*(st.y-.5)-glint*.87;
-        c+=vec3(1.,.91,.73)*speed*(.08+.33*exp(-beam*beam*40.));
-        gl_FragColor=vec4(c,1.);
-      }`,
-  });
+function emulsion({ picture, width, border, focus, over, speed, glint }) {
+  return surface(
+    () => {
+      const st = uv();
+      const size = vec2(width, 1);
+      const point = st
+        .mul(size)
+        .sub(border)
+        .div(size.sub(border.mul(2)));
+      const edge = min(st, st.oneMinus()).mul(size);
+      const d = min(edge.x, edge.y).sub(border);
+      const aa = fwidth(d).mul(0.5);
+      const paper = blend(vec3(0.91, 0.825, 0.684), vec3(1, 0.969, 0.893), focus).add(
+        grain(floor(st.mul(1800)))
+          .sub(0.5)
+          .mul(0.046)
+      );
+      const drag = vec2(0.015, -0.002).mul(speed);
+      const tap = (n) => picture.sample(point.add(drag.mul(n))).rgb;
+      const ink = tap(0).mul(2).add(tap(1)).add(tap(-1)).add(tap(2)).add(tap(-2)).div(6);
+      const c = blend(paper, ink, smoothstep(aa.negate(), aa, d)).toVar();
+      c.mulAssign(
+        blend(vec3(1, 0.949, 0.865).mul(light.intensity).mul(light.quiet.oneMinus()), vec3(1), focus)
+      );
+      c.addAssign(over.mul(0.075));
+      const beam = st.x.sub(0.5).add(st.y.sub(0.5).mul(0.22)).sub(glint.mul(0.87));
+      c.addAssign(
+        vec3(1, 0.91, 0.73)
+          .mul(speed)
+          .mul(exp(beam.mul(beam).mul(-40)).mul(0.33).add(0.08))
+      );
+      return vec4(normalGeometry.z.lessThan(0.5).select(vec3(0.92, 0.84, 0.71), c), 1);
+    },
+    { transparent: true }
+  );
 }
 
 export function makePhoto(renderer, scene, camera, { mount, shadow }) {
   const uniforms = {
-    picture: { value: null },
-    width: { value: 1 },
-    border: { value: 0 },
-    focus: { value: 0 },
-    over: { value: 0 },
-    speed: { value: 0 },
-    glint: { value: 0 },
-    quiet: light.quiet,
-    intensity: light.intensity,
+    picture: sampler(),
+    width: uniform(1),
+    border: uniform(0),
+    focus: uniform(0),
+    over: uniform(0),
+    speed: uniform(0),
+    glint: uniform(0),
   };
   const print = new T.Mesh(new T.BoxGeometry(1, 1, 0.006), emulsion(uniforms));
   scene.add(print);
@@ -106,7 +106,7 @@ export function makePhoto(renderer, scene, camera, { mount, shadow }) {
     const paperHeight = mix(wallHeight, maxHeight, motion.sweep);
     const { yaw, pitch } = photoTilt(view);
     const u = uniforms;
-    u.picture.value = texture(images[index]);
+    if (images[index]) u.picture.value = texture(images[index]);
     u.width.value = width;
     u.border.value = border;
     u.focus.value = motion.focus;
@@ -143,7 +143,7 @@ export function makePhoto(renderer, scene, camera, { mount, shadow }) {
   };
 }
 
-// Without WebGL the same viewer drives a full-resolution CSS print.
+// Without a 3D backend the same viewer drives a full-resolution CSS print.
 export function flatPhoto(button, view) {
   if (!view.available) return;
   const { album, motion: m } = view;

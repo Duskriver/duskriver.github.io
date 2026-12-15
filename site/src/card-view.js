@@ -3,9 +3,10 @@ import { flight } from './flight.js';
 
 // The room and the card share one requestAnimationFrame clock. A cancel at any
 // point simply plays the same shot backwards from its current position.
-export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
-  const opener = document.querySelector(album ? '#photo-open' : '#night-open');
-  const dialog = document.querySelector(album ? '#photo-view' : '#night-view');
+export function cardViewer(id, reduce, prepare, interrupt, invalidate, album) {
+  const opener = document.querySelector('#' + id + '-open');
+  const dialog = document.querySelector('#' + id + '-view');
+  const pdf = dialog.querySelector('.resume-pdf');
   const surface = dialog.querySelector('.card-gesture');
   const close = dialog.querySelector('.put-back');
   const pointers = new Map();
@@ -109,7 +110,7 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
     const x = e.clientX,
       y = e.clientY,
       pointer = pointers.get(e.pointerId);
-    surface.style.cursor = inside(x, y) ? (album ? 'pointer' : 'default') : 'zoom-out';
+    surface.style.cursor = inside(x, y) ? (album || pdf ? 'pointer' : 'default') : 'zoom-out';
     if (album) {
       if (e.pointerType === 'mouse' && !reduce.matches) look(x, y);
       return;
@@ -122,8 +123,8 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
     if (Math.hypot(x - pointer.startX, y - pointer.startY) > 6) pointer.drag = true;
     pointer.x = x;
     pointer.y = y;
-    if (before) magnify(pair() / before);
-    else look(x, y);
+    if (!before) look(x, y);
+    else if (!pdf) magnify(pair() / before);
   });
   function release(e) {
     const pointer = pointers.get(e.pointerId);
@@ -152,6 +153,10 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
       album.turn(1);
       return;
     }
+    if (pdf) {
+      if (pointer.onCard && inside(e.clientX, e.clientY) && view.progress >= 0.9) pdf.click();
+      return;
+    }
     if (tap && now - tap.time < 360 && Math.hypot(tap.x - e.clientX, tap.y - e.clientY) < 34) {
       zoom = zoom > 1.08 ? 1 : 2.65;
       tap = null;
@@ -169,7 +174,7 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
     'wheel',
     (e) => {
       e.preventDefault();
-      if (!up || album) return;
+      if (!up || album || pdf) return;
       const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       magnify(Math.exp(-delta * (e.ctrlKey ? 0.008 : 0.00148)));
     },
@@ -188,6 +193,8 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
       return;
     }
     if (e.target === close) return;
+    // Enter follows the focused PDF link. Only the star card has a zoom view.
+    if (pdf && !e.key.startsWith('Arrow') && e.key !== 'Home') return;
     switch (e.key.toLowerCase()) {
       case ' ':
         paused = !paused;
@@ -251,7 +258,7 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
         document.body.style.setProperty('--picked', ease(0.025, 0.245, view.progress));
         document.body.style.setProperty('--rack', ease(0.1, 0.75, view.progress));
         close.style.opacity = ease(0.32, 0.68, view.progress);
-        if (album) dialog.style.setProperty('--controls', ease(0.54, 0.88, view.progress));
+        if (album || pdf) dialog.style.setProperty('--controls', ease(0.54, 0.88, view.progress));
       }
       view.settled = view.progress === 1;
       if (!up && !view.progress) {
@@ -265,7 +272,7 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
       }
     }
     view.motion = flight(view.progress, !!album);
-    view.playing = !album && dialog.open && up && !paused && !reduced;
+    view.playing = !pdf && !album && dialog.open && up && !paused && !reduced;
     view.animating =
       view.hover !== over ||
       (dialog.open &&

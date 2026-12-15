@@ -1,4 +1,26 @@
-import * as T from 'three';
+import {
+  abs,
+  dot,
+  exp,
+  floor,
+  fwidth,
+  length,
+  max,
+  min,
+  mix,
+  normalViewGeometry,
+  positionGeometry,
+  pow,
+  sin,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+  vec4,
+} from 'three/tsl';
+import { surface, grain } from './materials.js';
+import * as T from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { light } from './studio.js';
 import { makeArt } from './machine.js';
@@ -58,74 +80,75 @@ function imprint(english) {
 function paper(invalidate) {
   const cover = new T.TextureLoader().load(poster, invalidate);
   cover.anisotropy = 4;
-  return new T.ShaderMaterial({
-    uniforms: {
-      cover: { value: cover },
-      live: { value: cover },
-      ink: { value: null },
-      reveal: { value: 0 },
-      focus: { value: 0 },
-      over: { value: 0 },
-      seconds: { value: 0 },
-      turn: { value: new T.Vector2() },
-      extent: { value: new T.Vector2(width, height) },
-      margins: { value: new T.Vector2(margin, caption) },
-      quiet: light.quiet,
-      intensity: light.intensity,
+  const uniforms = {
+    cover: texture(cover),
+    live: texture(),
+    ink: texture(),
+    reveal: uniform(0),
+    focus: uniform(0),
+    over: uniform(0),
+    seconds: uniform(0),
+    turn: uniform(new T.Vector2()),
+  };
+  const { live, ink, reveal, focus, over, seconds, turn } = uniforms;
+  return surface(
+    () => {
+      const uv = positionGeometry.xy.div(width).add(vec2(0.5, (0.5 * height) / width));
+      const size = vec2(1 - 2 * margin, height / width - caption - margin);
+      const st = uv.sub(vec2(margin, caption)).div(size);
+      const edge = min(st, st.oneMinus()).mul(size);
+      const d = min(edge.x, edge.y);
+      const aa = max(fwidth(d), 0.0001);
+      const printed = smoothstep(aa.mul(-0.48), aa.mul(0.48), d);
+      const n = normalViewGeometry;
+      const illumination = dot(n, vec3(-0.62, 0.84, 0.64).normalize())
+        .mul(0.18)
+        .add(0.89);
+      const fiber = (scale) => grain(floor(uv.mul(scale))).sub(0.5);
+      const gleam = uv.x
+        .add(uv.y.mul(0.38))
+        .sub(0.75)
+        .add(turn.x.mul(0.94))
+        .add(turn.y.mul(0.24))
+        .add(focus.negate().add(0.5).mul(1.75));
+      const shine = exp(gleam.mul(gleam).mul(-21));
+      const paper = mix(vec3(0.96, 0.884, 0.742), vec3(1, 0.962, 0.876), focus).toVar();
+      paper.mulAssign(
+        illumination.mul(smoothstep(0, 0.14, uv.y).oneMinus().mul(focus.oneMinus()).mul(0.21).oneMinus())
+      );
+      paper.addAssign(fiber(1600).add(fiber(520).mul(0.36)).mul(0.055).add(shine.mul(0.043)));
+      const stamp = ink.sample(vec2(uv.x, uv.y.div(caption))).a;
+      const foil = mix(vec3(0.36, 0.21, 0.106), vec3(0.79, 0.53, 0.21), shine.mul(0.83).add(0.09));
+      paper.assign(mix(paper, foil, stamp));
+      paper.assign(
+        mix(
+          paper,
+          foil,
+          smoothstep(0.0005, aa.add(0.0016), abs(d.add(0.0055)))
+            .oneMinus()
+            .mul(0.52)
+        )
+      );
+      const picture = mix(uniforms.cover.sample(st).rgb, live.sample(st.flipY()).rgb, reveal).toVar();
+      picture.mulAssign(focus.oneMinus().mul(0.28).add(over.mul(0.17)).add(1));
+      const sparkle = pow(sin(seconds.mul(2.58)).mul(0.5).add(0.5), 4);
+      const rays = abs(st.sub(vec2(0.558, 0.384)).mul(size));
+      const star = exp(length(rays).mul(-18))
+        .mul(0.42)
+        .add(exp(min(rays.x, rays.y).mul(-295).sub(max(rays.x, rays.y).mul(23))));
+      picture.addAssign(
+        vec3(1, 0.8, 0.51).mul(star).mul(sparkle.mul(0.96).add(0.36).add(over)).mul(focus.oneMinus())
+      );
+      const c = mix(paper, picture, printed).toVar();
+      c.addAssign(
+        vec3(1, 0.936, 0.76).mul(over.mul(0.088).add(0.048)).mul(shine).mul(st.y.mul(0.53).add(0.47))
+      );
+      c.addAssign(pow(n.z.saturate().oneMinus(), 3).mul(0.16));
+      const brightness = light.intensity.mul(light.quiet.mul(over.mul(0.64).oneMinus()).oneMinus());
+      return vec4(c.mul(mix(brightness, 1, focus)), 1);
     },
-    vertexShader: `
-      varying vec3 n, local;
-      void main() {
-        n=normalMatrix*normal;
-        local=position;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader: `
-      uniform sampler2D cover,live,ink;
-      uniform vec2 extent, margins, turn;
-      uniform float reveal,focus,over,seconds,quiet,intensity;
-      varying vec3 n,local;
-      float grain(vec2 p) {
-        vec3 p3=fract(vec3(p.xyx)*.1031);
-        p3+=dot(p3,p3.yzx+33.33);
-        return fract((p3.x+p3.y)*p3.z)-.5;
-      }
-      float glint(vec2 p) {
-        vec2 rays=abs(p);
-        return exp(-18.*length(p))*.42+exp(-min(rays.x,rays.y)*295.-max(rays.x,rays.y)*23.);
-      }
-      void main() {
-        vec2 uv=local.xy/extent.x+vec2(.5,.5*extent.y/extent.x);
-        float border=margins.x, foot=margins.y;
-        vec2 size=vec2(1.-2.*border,extent.y/extent.x-foot-border);
-        vec2 st=(uv-vec2(border,foot))/size;
-        vec2 edge=min(st,1.-st)*size;
-        float d=min(edge.x,edge.y);
-        float aa=max(fwidth(d),.0001);
-        float printed=smoothstep(-.48*aa,.48*aa,d);
-        vec3 normalEye=normalize(n);
-        float light=.89+.18*dot(normalEye,normalize(vec3(-.62,.84,.64)));
-        float fiber=grain(floor(uv*1600.))+.36*grain(floor(uv*520.));
-        float gleam=uv.x+.38*uv.y-.75+.94*turn.x+.24*turn.y+1.75*(.5-focus);
-        float shine=exp(-gleam*gleam*21.);
-        vec3 paper=mix(vec3(.96,.884,.742),vec3(1.,.962,.876),focus);
-        paper*=light*(.79+.21*smoothstep(.0,.14,uv.y)+.21*focus*(1.-smoothstep(.0,.14,uv.y)));
-        paper+=.055*fiber+.043*shine;
-        float stamp=texture2D(ink,vec2(uv.x,uv.y/foot)).a;
-        vec3 foil=mix(vec3(.36,.21,.106),vec3(.79,.53,.21),.09+shine*.83);
-        paper=mix(paper,foil,stamp);
-        paper=mix(paper,foil,.52*(1.-smoothstep(.0005,.0016+aa,abs(d+.0055))));
-        vec3 picture=mix(texture2D(cover,st).rgb,texture2D(live,st).rgb,reveal);
-        picture*=1.+.28*(1.-focus)+.17*over;
-        float sparkle=pow(.5+.5*sin(seconds*2.58),4.);
-        float star=glint((st-vec2(.558,.384))*size);
-        picture+=vec3(1.,.8,.51)*star*(.36+.96*sparkle+over)*(1.-focus);
-        vec3 color=mix(paper,picture,printed);
-        color+=vec3(1.,.936,.76)*(.048+.088*over)*shine*(.47+.53*st.y);
-        color+=.16*pow(1.-max(0.,normalEye.z),3.);
-        gl_FragColor=vec4(color*mix(intensity*(1.-quiet*(1.-.64*over)),1.,focus),1.);
-      }`,
-  });
+    { uniforms }
+  );
 }
 
 export function makePrint(renderer, scene, camera, stand, invalidate) {
@@ -140,8 +163,9 @@ export function makePrint(renderer, scene, camera, stand, invalidate) {
     lastView,
     failed = false;
   const supported =
-    renderer.extensions.has('EXT_color_buffer_float') ||
-    renderer.extensions.has('EXT_color_buffer_half_float');
+    renderer.backend.isWebGPUBackend ||
+    renderer.getContext().getExtension('EXT_color_buffer_float') ||
+    renderer.getContext().getExtension('EXT_color_buffer_half_float');
 
   // Hover warms up the full cover. Only an actual open needs the star field.
   let coverRequested = false;
@@ -149,14 +173,20 @@ export function makePrint(renderer, scene, camera, stand, invalidate) {
     if (!coverRequested) {
       coverRequested = true;
       fullPoster().then((src) => {
-        new T.TextureLoader().load(src, (tex) => {
-          tex.anisotropy = 4;
-          const preview = uniforms.cover.value;
-          uniforms.cover.value = tex;
-          if (uniforms.live.value === preview) uniforms.live.value = tex;
-          preview.dispose();
-          invalidate();
-        }, undefined, () => { coverRequested = false; });
+        new T.TextureLoader().load(
+          src,
+          (tex) => {
+            tex.anisotropy = 4;
+            const preview = uniforms.cover.value;
+            uniforms.cover.value = tex;
+            preview.dispose();
+            invalidate();
+          },
+          undefined,
+          () => {
+            coverRequested = false;
+          }
+        );
       });
     }
     if (!open || !supported || loading || night || failed) return;
@@ -209,7 +239,7 @@ export function makePrint(renderer, scene, camera, stand, invalidate) {
           failed = true;
           console.warn('Keeping the printed cover.', error);
           renderer.setRenderTarget(null);
-          uniforms.live.value = uniforms.cover.value;
+          uniforms.reveal.value = 0;
         }
       }
     }

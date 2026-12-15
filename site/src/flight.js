@@ -25,13 +25,14 @@ export function flight(p, wall = false) {
 
 // Follow the lift with a small dolly and a wider field of view. Finishing
 // on the optical axis lets the card stay centred even on very tall phones.
-export function followPrint(shot, motion, x, y, wall = false) {
+export function followPrint(shot, motion, x, y, wall = false, reading = false) {
   const { pan, roll, focus } = motion;
-  shot.x += (wall ? -0.72 : 0.72) * pan + 0.13 * x * focus;
+  const left = wall || reading;
+  shot.x += (left ? -0.72 : 0.72) * pan + 0.13 * x * focus;
   shot.y -= (wall ? -0.25 : 0.17) * pan + 0.083 * y * focus;
   shot.h *= 1 - 0.15 * pan;
   shot.el += 2.2 * pan + 1.52 * y * focus;
-  shot.az += (wall ? -5.2 : 5.2) * pan + 3.35 * x * focus;
+  shot.az += (left ? -5.2 : 5.2) * pan + 3.35 * x * focus;
   shot.roll += roll * 14 - 0.64 * x * focus;
   shot.fov += 5 * pan;
   shot.u = mix(shot.u, 0.5, pan);

@@ -1,23 +1,32 @@
-import * as T from 'three';
+import * as T from 'three/webgpu';
 import { floor, light } from './studio.js';
 import { buildMachine, floppyDisk } from './machine.js';
 import { furnish } from './desk.js';
 import { lens, ease, mix, signal } from './direction.js';
 import { makeDisplay } from './display.js';
+import { makeResume } from './resume.js';
 import { makePhoto } from './photo.js';
 import { makeAperture } from './aperture.js';
 import { makePrint } from './card.js';
 import { followPrint } from './flight.js';
 
-export function createScene(canvas, invalidate) {
-  const context = canvas.getContext('webgl2', {
-    alpha: false,
+export async function createScene(canvas, invalidate, onLost, forceWebGL = false) {
+  const renderer = new T.WebGPURenderer({
+    canvas,
     antialias: true,
+    alpha: false,
     powerPreference: 'high-performance',
+    forceWebGL,
   });
-  if (!context) throw Error('WebGL 2 unavailable');
+  renderer.outputColorSpace = T.LinearSRGBColorSpace;
+  await renderer.init();
+  const gpu = renderer.backend.isWebGPUBackend === true;
+  canvas.dataset.backend = gpu ? 'webgpu' : 'webgl2';
+  renderer.onDeviceLost = () => {
+    onLost(gpu);
+    renderer.dispose().catch((error) => console.warn('Could not release the lost device:', error));
+  };
   const display = makeDisplay(invalidate, true);
-  const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.setClearColor(0, 0);
   const texture = new T.CanvasTexture(display.canvas);
   const writing = new T.CanvasTexture(display.writing);
@@ -25,12 +34,14 @@ export function createScene(canvas, invalidate) {
   texture.anisotropy = 4;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(30, 1, 0.12, 85);
+  camera.coordinateSystem = renderer.coordinateSystem;
   const { group, crt } = buildMachine(texture);
   const disk = floppyDisk();
   const desk = furnish(scene);
   floor(scene, desk.shadows);
   scene.add(group, disk);
   const print = makePrint(renderer, scene, camera, desk.stand, invalidate);
+  const resume = makeResume(renderer, scene, camera, invalidate);
   const photo = makePhoto(renderer, scene, camera, desk);
   const expose = makeAperture(renderer, scene, camera);
   const rad = Math.PI / 180;
@@ -55,11 +66,12 @@ export function createScene(canvas, invalidate) {
       desk.arrange(camera.aspect);
     }
     const wall = state.photo.progress > 0;
+    const reading = state.paper.progress > 0;
     // Only the photograph tilts. Keep the room and its cached blur still.
-    const view = wall ? { ...state.photo, lookX: 0, lookY: 0 } : state.card;
+    const view = wall ? { ...state.photo, lookX: 0, lookY: 0 } : reading ? state.paper : state.card;
     const { motion, lookX, lookY } = view;
     const shot = lens(t, camera.aspect, portrait, px, py);
-    followPrint(shot, motion, lookX, lookY, wall);
+    followPrint(shot, motion, lookX, lookY, wall, reading);
     const { x, y, z, az, el, roll, fov, h: gate, u, v } = shot;
     camera.fov = fov;
     const dist = (gate * (1 + 0.085 * intro)) / 2 / Math.tan((fov * rad) / 2);
@@ -81,8 +93,8 @@ export function createScene(canvas, invalidate) {
     light.intensity.value = 1 - 0.53 * focus;
     light.spill.value = focus;
     light.quiet.value = 0.64 * focus + 0.73 * ease(10.01, 10.59, t);
-    light.warmth.value = 1 - 0.66 * ease(1.97, 2.74, t) * ease(4.39, 3.6, t)
-      - 0.65 * ease(5.68, 6.67, t) * ease(8.41, 7.6, t);
+    light.warmth.value =
+      1 - 0.66 * ease(1.97, 2.74, t) * ease(4.39, 3.6, t) - 0.65 * ease(5.68, 6.67, t) * ease(8.41, 7.6, t);
     disk.visible = t > 0.14 && t < 1.57;
     if (disk.visible) {
       const lift = ease(0.25, 0.98, t),
@@ -111,9 +123,10 @@ export function createScene(canvas, invalidate) {
     camera.updateMatrixWorld();
     const card = print.compose(state.card, state.language);
     const picture = photo(state.photo);
-    const subject = wall ? picture : card;
+    const sheet = resume.compose(state.paper);
+    const subject = wall ? picture : reading ? sheet : card;
     expose(subject.print, view, subject.distance);
     return card.live;
   }
-  return { render, onScreen, prepareCard: print.prepare };
+  return { render, onScreen, prepareCard: print.prepare, prepareResume: resume.prepare };
 }

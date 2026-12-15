@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from 'three/webgpu';
 import { Parts, makeArt } from './machine.js';
 import { wallZ } from './studio.js';
 
@@ -12,7 +12,7 @@ function printStand() {
     wood.box(0.846, 0.053, 0.168, 0.01, 0, 0.107, 0.112 * side, 0xba7447);
   }
   wood.box(0.814, 0.006, 0.062, 0, 0, 0.088, 0, 0x211817);
-  const stand = wood.mesh();
+  const stand = wood.mesh(null, 'stand');
   // Keep the left edge of the print beyond the widest bend in the mouse cord.
   stand.position.set(3.92, 0, 1.42);
   stand.rotation.y = -0.12;
@@ -24,7 +24,7 @@ function photoMount() {
   const mount = new T.Group();
   const shadow = new T.Mesh(
     new T.PlaneGeometry(1, 1),
-    new T.MeshBasicMaterial({ color: 0x100c0b, transparent: true, opacity: 0.62 })
+    new T.MeshBasicNodeMaterial({ color: new T.Color(0x100c0b).convertLinearToSRGB(), transparent: true, opacity: 0.62 })
   );
   shadow.position.set(-0.031, 0, 0.014);
   mount.add(shadow);
@@ -69,9 +69,6 @@ export function furnish(scene) {
   const stand = printStand();
   const { mount: card, shadow } = photoMount();
   scene.add(stand, card);
-  stand.traverse((part) => {
-    if (part.isMesh) part.material.defines.DESK = 1;
-  });
 
   function arrange(aspect) {
     if (aspect < 0.64) card.position.set(-3.02, 4.02, wallZ);
@@ -82,5 +79,5 @@ export function furnish(scene) {
       card.position.set(-5.12 - 0.68 * room, 2.81 - 0.66 * room, wallZ);
     }
   }
-  return { shadows: { value: shadows(stand) }, arrange, stand, mount: card, shadow };
+  return { shadows: shadows(stand), arrange, stand, mount: card, shadow };
 }

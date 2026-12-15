@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { plastic, glassMaterial } from './studio.js';
@@ -69,8 +69,8 @@ export function makeArt(w, h, draw) {
   return tex;
 }
 
-export function print(w, h, tex, x, y, z, rx = 0, ry = 0, rz = 0) {
-  const plane = new T.Mesh(new T.PlaneGeometry(w, h), plastic(tex));
+export function print(w, h, tex, x, y, z, rx = 0, ry = 0, rz = 0, part) {
+  const plane = new T.Mesh(new T.PlaneGeometry(w, h), plastic(tex, part));
   plane.position.set(x, y, z);
   plane.rotation.set(rx, ry, rz);
   return plane;
@@ -110,11 +110,11 @@ export class Parts {
     const curve = new T.CatmullRomCurve3(list.map((x) => new T.Vector3(...x)));
     this.add(new T.TubeGeometry(curve, segments, radius, 9, false), color);
   }
-  mesh(tex) {
+  mesh(tex, part) {
     const geometry = mergeGeometries(this.pieces);
     this.boxes.clear();
     for (const piece of this.pieces) piece.dispose();
-    return new T.Mesh(geometry, plastic(tex));
+    return new T.Mesh(geometry, plastic(tex, part));
   }
 }
 
@@ -443,7 +443,6 @@ export function floppyDisk() {
     c.font = '34px monospace';
     c.fillText('TANG LEI     /     PERSONAL ARCHIVE', 40, 433);
   });
-  disk.add(shell.mesh(), print(0.669, 0.441, art, 0, 0.0213, 0.126, -PI / 2));
-  for (const part of disk.children) part.material.defines.FLOPPY = 1;
+  disk.add(shell.mesh(null, 'disk'), print(0.669, 0.441, art, 0, 0.0213, 0.126, -PI / 2, 0, 0, 'disk'));
   return disk;
 }

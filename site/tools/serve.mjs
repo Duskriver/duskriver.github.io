@@ -13,6 +13,7 @@ const media = {
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.pdf': 'application/pdf',
   '.mp3': 'audio/mpeg',
   '.txt': 'text/plain; charset=utf-8',
 };

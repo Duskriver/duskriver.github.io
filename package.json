@@ -8,13 +8,16 @@
     "sync:nsh": "npm run sync:github",
     "sync:github": "node site/tools/sync-github.mjs",
     "test": "node --check site/dist/main.js && node --test site/tools/sync-github.test.mjs && node site/tools/check.mjs",
-    "build": "node site/tools/build.mjs"
+    "test:render": "node site/tools/check-render.mjs",
+    "build": "node site/tools/build.mjs",
+    "build:resume": "node site/tools/resume.mjs"
   },
   "dependencies": {
-    "three": "0.180.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
     "esbuild": "0.25.11",
+    "playwright-core": "1.66.0",
     "sharp": "0.35.5"
   },
   "type": "module"

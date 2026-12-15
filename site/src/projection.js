@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from 'three/webgpu';
 import { mix } from './direction.js';
 
 const pos = new T.Vector3();

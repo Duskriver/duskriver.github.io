@@ -2,6 +2,7 @@ import { createScene } from './scene.js';
 import { clamp, mix, ease, end, cuts, restAt, helloAt } from './direction.js';
 import { projects, repos, scenes } from './data.js';
 import { makeDisplay } from './display.js';
+import { flatResume, fullResume, thumbnail } from './resume.js';
 import { cardViewer } from './card-view.js';
 import { albumViewer } from './album.js';
 import { chimes } from './chimes.js';
@@ -10,8 +11,8 @@ import { poster, fullPoster } from './card.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-const world = $('#world'),
-  stage = $('#stage'),
+let world = $('#world');
+const stage = $('#stage'),
   modal = $('dialog'),
   player = $('audio');
 let opening = $('.opening');
@@ -26,9 +27,10 @@ const musicButton = $('footer .sound');
 let effects = true;
 const play = chimes(() => (effects ? audioContext : null));
 const album = albumViewer(update, play);
-const viewer = cardViewer(reduce, (open) => scene?.prepareCard?.(open), freeze, update);
-const wall = cardViewer(reduce, album.prepare, freeze, update, album);
-const viewing = () => viewer.active || wall.active;
+const viewer = cardViewer('night', reduce, (open) => scene?.prepareCard?.(open), freeze, update);
+const wall = cardViewer('photo', reduce, album.prepare, freeze, update, album);
+const resume = cardViewer('resume', reduce, () => scene?.prepareResume(), freeze, update);
+const viewing = () => viewer.active || wall.active || resume.active;
 const panelElements = $$('.panel');
 const translations = $$('[data-en]').map((el) => [el, el.textContent.trim(), el.dataset.en]);
 const labels = $$('[data-label]').map((el) => [el, el.getAttribute('aria-label'), el.dataset.label]);
@@ -317,6 +319,7 @@ function update() {
 }
 function run(now) {
   raf = null;
+  if (!scene) return;
   const elapsed = now - prev;
   const dt = Math.min(0.05, elapsed / 1000 || 0.016);
   prev = now;
@@ -337,8 +340,10 @@ function run(now) {
   if (old < 1.51 && t >= 1.51) foley();
   const time = reduce.matches ? scenes[closest(t)].at : t;
   const deskVisible = world.hidden ? time < 0.36 : time < 1.15 || time > 10.38;
-  const card = viewer.frame(now, dt, deskVisible && !modal.open && !wall.active);
-  const photo = wall.frame(now, dt, deskVisible && !modal.open && !viewer.active);
+  const available = deskVisible && !modal.open && !viewing();
+  const card = viewer.frame(now, dt, available || viewer.active);
+  const photo = wall.frame(now, dt, available || wall.active);
+  const paper = resume.frame(now, dt, available || resume.active);
   const previousMode = mode;
   mode = currentScene(time);
   if (mode !== previousMode) manualShot = null;
@@ -355,7 +360,7 @@ function run(now) {
     shot = frame;
     if (projects.some((p) => p.id === mode)) select($('#' + mode + ' .shots'), shot);
   }
-  showPanels(time, wall.active ? photo : card);
+  showPanels(time, wall.active ? photo : resume.active ? paper : card);
   introStart ??= now;
   const intro = reduce.matches ? 0 : Math.pow(1 - clamp((now - introStart) / 1600), 3) * ease(0.48, 0, time);
   let greeting;
@@ -367,6 +372,7 @@ function run(now) {
   const livePrint = scene.render({
     card,
     photo,
+    paper,
     mode,
     greeting,
     frame,
@@ -391,6 +397,7 @@ function run(now) {
   if (
     card.animating ||
     photo.animating ||
+    paper.animating ||
     tween ||
     intro > 0 ||
     Math.abs(target - t) > 0.00001 ||
@@ -503,7 +510,7 @@ window.addEventListener('pointermove', (event) => {
     y = (event.clientY / innerHeight - 0.5) * 2;
     update();
   }
-  if (event.target === world)
+  if (scene && event.target === world)
     world.style.cursor = scene.onScreen(event.clientX, event.clientY) ? 'pointer' : 'default';
 });
 document.documentElement.addEventListener('pointerleave', () => {
@@ -517,12 +524,13 @@ function activateScreen() {
   else if (mode === 'about') $('.email a').click();
   else seek(1);
 }
-world.addEventListener('click', (e) => {
-  if (scene.onScreen(e.clientX, e.clientY)) activateScreen();
+stage.addEventListener('click', (e) => {
+  if (scene && e.target === world && scene.onScreen(e.clientX, e.clientY)) activateScreen();
 });
 
 function useFallback() {
   world.hidden = true;
+  world.dataset.backend = '2d';
   const open = $('#night-open');
   open.style.backgroundImage = 'url(' + poster + ')';
   open.addEventListener('click', () => {
@@ -530,12 +538,19 @@ function useFallback() {
       open.style.backgroundImage = 'url(' + src + '), url(' + poster + ')';
     });
   }, { once: true });
+  const paper = $('#resume-open');
+  paper.style.backgroundImage = 'url(' + thumbnail + ')';
   const flat = $('.fallback');
   flat.hidden = false;
   const display = makeDisplay(update);
   $('.display').replaceChildren(display.canvas);
   flat.onclick = activateScreen;
   scene = {
+    prepareResume() {
+      fullResume().then((src) => {
+        paper.style.backgroundImage = 'url(' + src + '), url(' + thumbnail + ')';
+      });
+    },
     render(state) {
       flat.dataset.mode = state.mode;
       display.draw(state);
@@ -555,23 +570,38 @@ function useFallback() {
       open.style.transform = `translate3d(${left}px,${top}px,0) perspective(900px) rotateY(${lookX * 12}deg) rotateX(${-lookY * 9}deg) rotate(${motion.roll * 57}deg)`;
       open.style.backgroundSize = zoom * 100 + '% ' + zoom * 100 + '%';
       flatPhoto($('#photo-open'), state.photo);
-      const focus = Math.max(state.photo.motion.focus, motion.focus);
+      flatResume(paper, state.paper);
+      const focus = Math.max(state.photo.motion.focus, state.paper.motion.focus, motion.focus);
       flat.style.filter = `blur(${focus * 12}px) brightness(${1 - focus * 0.53})`;
     },
     onScreen: () => false,
   };
   update();
 }
-try {
-  scene = createScene(world, update);
-} catch (error) {
-  console.warn('Displaying the flat portfolio:', error);
-  useFallback();
+// WebGPURenderer negotiates WebGPU → WebGL 2 during init. A lost GPU
+// device needs a fresh canvas because the original context type is fixed.
+async function startScene(forceWebGL = false) {
+  const canvas = world;
+  try {
+    const next = await createScene(canvas, update, (gpu) => {
+      if (canvas !== world) return;
+      if (!gpu) return useFallback();
+      scene = null;
+      world = canvas.cloneNode(false);
+      canvas.replaceWith(world);
+      startScene(true);
+    }, forceWebGL);
+    if (canvas !== world) return;
+    scene = next;
+    if (viewer.active) scene.prepareCard(true);
+    if (resume.active) scene.prepareResume();
+    update();
+  } catch (error) {
+    console.warn('Displaying the flat portfolio:', error);
+    useFallback();
+  }
 }
-world.addEventListener('webglcontextlost', (event) => {
-  event.preventDefault();
-  useFallback();
-});
+startScene();
 const initial = scenes.find((s) => location.hash === '#' + s.id);
 window.addEventListener('hashchange', () => {
   const i = scenes.findIndex((s) => location.hash === '#' + s.id);

@@ -33,6 +33,7 @@ const staticFiles = new Set([
   'offline.js',
   'assets/night-data.js',
   'assets/night.webp',
+  'assets/resume.webp',
 ]);
 const embedded = JSON.parse(offline.trim().split('window.portfolioImages=')[1].slice(0, -1));
 assert(html.includes('aria-controls="photo-view"') && html.includes('id="photo-open"'));
@@ -98,7 +99,19 @@ assert(!/<(?:link|script|img|audio)\s[^>]*(?:src|href)="https?:/i.test(html));
 
 // Keep the opening shot small and the original prints available offline.
 const main = await read('main.js');
-assert(gzipSync(main).length < 210 * 1024, 'Keep large assets out of the startup bundle');
+// r187 includes both WebGPU and WebGL 2 backends plus the TSL compiler.
+const startupBytes = gzipSync(main).length;
+assert(startupBytes < 310 * 1024, 'Keep large assets and duplicate renderers out of the startup bundle');
+assert(!main.includes('THREE.WebGLRenderer:'), 'Do not bundle the legacy WebGL renderer');
+assert(main.includes('WebGPURenderer') && main.includes('webgl2'));
+console.log('Compressed startup bundle:', startupBytes, 'bytes');
+assert(html.includes('aria-controls="resume-view"') && html.includes('id="resume-open"'));
+const resume = await readFile(new URL('../src/resume.html', import.meta.url), 'utf8');
+assert(!/<(?:script|button|nav)\b|contenteditable/i.test(resume), 'Keep the public résumé read-only');
+assert(resume.includes('href="mailto:' + emails[0] + '"'));
+assert(html.includes('href="assets/resume.pdf"'));
+assert.equal((await readFile(url('assets/resume.pdf'))).subarray(0, 5).toString(), '%PDF-');
+assert.equal(embedded.resume, 'data:image/webp;base64,' + (await readFile(url('assets/resume.webp'))).toString('base64'));
 const previews = [...staticFiles].filter((path) => path.startsWith('assets/intro-'));
 assert.equal(previews.length, 4);
 for (const path of previews) assert((await stat(url(path))).size < 32 * 1024, path);
@@ -213,6 +226,11 @@ for (const aspect of sizes) {
     assert.deepEqual(wall, base);
     followPrint(wall, flight(1, true), 0, 0, true);
     assert(wall.u === 0.5 && wall.v === 0.5 && wall.x < base.x && wall.y > base.y);
+    const desk = { ...base };
+    followPrint(desk, flight(0), 0, 0, false, true);
+    assert.deepEqual(desk, base);
+    followPrint(desk, flight(1), 0, 0, false, true);
+    assert(desk.u === 0.5 && desk.v === 0.5 && desk.x < base.x && desk.y < base.y);
     followPrint(shot, flight(0), 1, -1);
     assert.deepEqual(shot, base);
     followPrint(shot, flight(1), 1, -1);
