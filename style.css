@@ -1088,7 +1088,7 @@ noscript {
 }
 /* The real print is part of the WebGL set. This button tracks it for keyboard
    access and the transparent modal keeps gestures out of the chapter controls. */
-:is(#night-open, #photo-open, #resume-open) {
+:is(#night-open, #photo-open, #resume-open, #ame-open) {
   position: absolute;
   inset: 0 auto auto 0;
   min-width: 44px;
@@ -1096,12 +1096,12 @@ noscript {
   cursor: zoom-in;
   border-radius: 3px;
 }
-:is(#night-open, #photo-open, #resume-open):focus-visible {
+:is(#night-open, #photo-open, #resume-open, #ame-open):focus-visible {
   outline-color: #fff0ca;
 }
 /* A glint on the corner hints at the interaction without another caption. */
 @media (prefers-reduced-motion: no-preference) {
-  body:not(:has(:is(#night-view, #photo-view, #resume-view)[open])) :is(#night-open, #photo-open, #resume-open)::after {
+  body:not(:has(:is(#night-view, #photo-view, #resume-view)[open])) :is(#night-open, #photo-open, #resume-open, #ame-open)::after {
     content: '';
     position: absolute;
     top: 7%;
@@ -1264,22 +1264,28 @@ body:not(:has(#photo-view[open])) #photo-open::after {
   #photo-view .sound .bars { display: none; }
 }
 
-#resume-open span {
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  transform: translate(-50%, -4px);
-  padding: .22rem .75rem;
-  border-radius: 2px;
-  background: #241910ed;
-  color: var(--paper);
-  font-size: .9rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .2s;
+#ame-open {
+  cursor: pointer;
 }
-body:not(:has(dialog[open])) #resume-open:is(:hover,:focus-visible) span {
-  opacity: 1;
+body:not(:has(dialog[open])) #ame-open::after {
+  animation-delay: 2.65s;
+  right: 6%;
+}
+#world[hidden] ~ #ame-open {
+  left: 19%;
+  top: 46%;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  width: min(24vw, 32vh);
+  aspect-ratio: 2.3;
+  background: url(assets/handheld.webp) center / contain no-repeat;
+  filter: drop-shadow(0 .45rem .4rem #10090870);
+}
+@media (max-aspect-ratio: 1.08) {
+  #world[hidden] ~ #ame-open {
+    left: 77%;
+    top: 24%;
+    width: min(32vw, 26vh);
+  }
 }
 body:not(:has(#resume-view[open])) #resume-open::after {
   animation-delay: .45s;
