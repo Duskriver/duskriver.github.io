@@ -1,0 +1,18 @@
+{
+  "name": "duskriver",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node site/tools/serve.mjs",
+    "start": "node site/tools/serve.mjs",
+    "test": "node --check site/dist/main.js && node site/tools/check.mjs",
+    "build": "node site/tools/build.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11"
+  },
+  "type": "module"
+}

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#100e0d" />
+    <meta
+      name="description"
+      content="我是唐磊，网名 duskriver。滚动浏览我的音乐播放器 nsh-music、合作游戏《长夜守望者》和开源贡献。"
+    />
+    <title>duskriver — 唐磊</title>
+    <meta property="og:title" content="duskriver — 唐磊" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content="把软盘插进麦金塔。来看看我的音乐播放器、游戏和开源项目。" />
+    <link rel="icon" type="image/svg+xml" href="assets/mac.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          stroke="none"
+          fill="currentColor"
+          d="M12 .6A11.75 11.75 0 0 0 8.29 23.5c.58.1.8-.25.8-.56l-.02-2.18c-3.27.71-3.96-1.39-3.96-1.39-.53-1.35-1.31-1.71-1.31-1.71-1.07-.73.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.75 1.28 3.43.98.11-.76.41-1.28.75-1.57-2.61-.3-5.36-1.31-5.36-5.81 0-1.28.46-2.33 1.21-3.15-.12-.3-.52-1.49.12-3.1 0 0 .98-.32 3.23 1.2a11.2 11.2 0 0 1 5.88 0c2.25-1.52 3.23-1.2 3.23-1.2.64 1.61.24 2.8.12 3.1.75.82 1.21 1.87 1.21 3.15 0 4.51-2.75 5.5-5.37 5.8.42.37.8 1.08.8 2.18l-.02 3.21c0 .31.21.67.81.56A11.75 11.75 0 0 0 12 .6Z"
+        />
+      </symbol>
+      <symbol id="mail" viewBox="0 0 24 24">
+        <rect x="2" y="4.3" width="20" height="15.4" rx="3" />
+        <path d="m3 6 7.4 5.9a2.55 2.55 0 0 0 3.2 0L21 6" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="3" />
+        <path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path
+          d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"
+        />
+      </symbol>
+    </svg>
+    <header>
+      <a href="#home" class="brand" aria-label="返回首页" data-label="Home"
+        ><img alt="" src="assets/mac.svg"
+      /></a>
+      <div class="contact-links">
+        <button class="language" type="button" aria-label="Switch to English">EN</button><span></span>
+        <a href="https://github.com/Duskriver" target="_blank" rel="noopener" aria-label="GitHub"
+          ><svg><use href="#github" /></svg
+        ></a>
+        <a href="mailto:duskriverdev@gmail.com" aria-label="发邮件给唐磊" data-label="Email Tang Lei"
+          ><svg><use href="#mail" /></svg
+        ></a>
+      </div>
+    </header>
+    <main>
+      <div id="stage">
+        <canvas id="world" aria-hidden="true"></canvas>
+        <div class="shade"></div>
+        <div class="fallback" hidden>
+          <div class="shell">
+            <div class="display"></div>
+            <i></i>
+          </div>
+        </div>
+        <button
+          id="photo-open"
+          type="button"
+          aria-label="查看墙上的照片"
+          data-label="View photos on the wall"
+          aria-controls="photo-view"
+          aria-haspopup="dialog"
+          hidden
+        ></button>
+        <button
+          id="night-open"
+          type="button"
+          aria-label="拿起《星河之下》卡片"
+          data-label="Pick up Under the Stars"
+          aria-controls="night-view"
+          aria-haspopup="dialog"
+          hidden
+        ></button>
+        <section class="panel" id="home">
+          <h1 data-en="Tang Lei’s portfolio">唐磊的作品集</h1>
+        </section>
+        <section class="panel details right" id="music" inert>
+          <p class="tag">RUST + TSX <span></span> NATIVE SHELL</p>
+          <h2>nsh-music</h2>
+          <p
+            class="desc"
+            data-en="I built a NetEase Cloud Music player with Rust and TSX. One engine powers both the desktop and terminal apps, including live spectrum and synced lyrics."
+          >
+            我用 Rust 和 TSX 写了一个网易云音乐客户端。桌面和终端共用一套播放引擎，频谱和歌词随音乐同步。
+          </p>
+          <div class="shots"></div>
+          <div class="actions">
+            <button class="preview">
+              <svg><use href="#expand" /></svg><span data-en="Full view">放大画面</span>
+            </button>
+            <a href="https://github.com/Duskriver/nsh-music" target="_blank" rel="noopener"
+              ><svg><use href="#github" /></svg>GitHub</a
+            >
+          </div>
+        </section>
+        <section class="panel details left" id="game" inert>
+          <p class="tag">GODOT <span></span><b data-en="CO-CREATOR">共同作者</b></p>
+          <h2 data-en="The Long Watch">长夜守望者</h2>
+          <p
+            class="desc"
+            data-en="Carry a lantern upriver and keep the beacons lit at night. I co-created this survival game in Godot and worked on pathfinding and rendering."
+          >
+            白天提灯沿河谷北上，入夜守住烽火。我是这款 2.5D 生存游戏的共同作者，参与了寻路和渲染优化。
+          </p>
+          <div class="shots"></div>
+          <div class="actions">
+            <button class="preview">
+              <svg><use href="#expand" /></svg><span data-en="Full view">放大画面</span>
+            </button>
+            <a href="https://github.com/eiddiedev/gamejam_mj" target="_blank" rel="noopener"
+              ><svg><use href="#github" /></svg>GitHub</a
+            >
+            <a
+              href="https://github.com/eiddiedev/gamejam_mj/commits/main/?author=Duskriver"
+              target="_blank"
+              rel="noopener"
+              data-en="Commits"
+              >我的提交</a
+            >
+          </div>
+        </section>
+        <section class="panel details right" id="source" inert>
+          <p class="tag">GITHUB <span></span> DUSKRIVER</p>
+          <h2 data-en="Open source">开源贡献</h2>
+          <div class="repos"></div>
+          <p class="desc"></p>
+          <div class="actions"></div>
+        </section>
+        <section class="panel details right" id="about" inert>
+          <p class="tag">DUSKRIVER <span></span> TANG LEI</p>
+          <h2 data-en="Say hello.">我是唐磊。</h2>
+          <p
+            class="desc"
+            data-en="I build native apps, AI tools and games. I like getting the small things right, from the timing of a lyric to the last few frames in a crowded scene."
+          >
+            我做原生应用、AI
+            工具，也参与游戏开发。我喜欢琢磨细节，比如歌词能否刚好踩在节拍上，游戏里最热闹的一夜能否少卡几帧。
+          </p>
+          <p class="desc invitation" data-en="Have an idea or a project in mind? Get in touch.">
+            有想法想聊聊，欢迎给我写信。
+          </p>
+          <div class="actions email">
+            <a href="mailto:duskriverdev@gmail.com"
+              ><svg><use href="#mail" /></svg>duskriverdev@gmail.com</a
+            >
+            <button class="copy" aria-label="复制邮箱" data-label="Copy email">
+              <svg><use href="#copy" /></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+      <div class="track" aria-hidden="true"></div>
+    </main>
+    <footer>
+      <button class="continue">
+        <svg viewBox="0 0 20 30" aria-hidden="true">
+          <rect x="1" y="1" width="18" height="28" rx="9" />
+          <path d="M10 7v5" /></svg
+        ><span>滚动探索</span>
+      </button>
+      <div class="chapters" role="group" aria-label="章节" data-label="Chapters"></div>
+      <button class="sound" aria-pressed="false">
+        <span class="bars" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span
+        ><span class="audio-label">音乐 关</span>
+      </button>
+    </footer>
+    <audio id="soundtrack" src="assets/afterglow.mp3" preload="none" loop></audio>
+    <div class="toast" role="status"></div>
+    <dialog aria-labelledby="shot-title">
+      <div class="topline">
+        <strong id="shot-title"></strong
+        ><button class="close" aria-label="关闭" data-label="Close" autofocus>
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <img alt="" />
+      <div class="shots"></div>
+    </dialog>
+    <dialog id="night-view" aria-label="星河之下" data-label="Under the Stars">
+      <div
+        class="card-gesture"
+        tabindex="0"
+        autofocus
+        role="img"
+        aria-label="银河下，两只鹿望着雪丘上的圣诞树。移动鼠标或拖动改变视角，双击切换近景，按 Esc 放回。"
+        data-label="Two deer by a Christmas tree beneath the galaxy. Move or drag to tilt, double-click to zoom, Escape to put back."
+      ></div>
+      <button type="button" class="put-back" aria-label="放回桌面" data-label="Put back on desk">
+        <svg><use href="#close" /></svg>
+      </button>
+    </dialog>
+    <dialog id="photo-view" aria-label="墙上的照片" data-label="Photographs">
+      <div
+        class="card-gesture"
+        tabindex="0"
+        autofocus
+        role="img"
+        aria-label="点击或左右滑动切换照片，也可以用左右方向键。按 Esc 放回墙上。"
+        data-label="Tap, swipe or use the arrow keys to change photos. Press Escape to put back."
+      ></div>
+      <button type="button" class="put-back" aria-label="放回墙上" data-label="Put back on wall">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div class="photo-nav">
+        <button type="button" class="prev" aria-label="上一张" data-label="Previous photo">
+          <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>
+        </button>
+        <output aria-live="polite" aria-atomic="true"></output>
+        <button type="button" class="next" aria-label="下一张" data-label="Next photo">
+          <svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg>
+        </button>
+      </div>
+      <button type="button" class="sound" aria-pressed="true">
+        <span class="bars" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="audio-label">音效 开</span>
+      </button>
+    </dialog>
+    <noscript
+      >唐磊 · <a href="https://github.com/Duskriver/nsh-music">nsh-music</a> ·
+      <a href="https://github.com/eiddiedev/gamejam_mj">长夜守望者</a> ·
+      <a href="mailto:duskriverdev@gmail.com">duskriverdev@gmail.com</a></noscript
+    >
+  </body>
+</html>

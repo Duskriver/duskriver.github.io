@@ -1,0 +1,218 @@
+import { offline } from './images.js';
+import { projects, repos } from './data.js';
+
+const W = 1440,
+  H = 1080;
+function rect(c, x, y, w, h, color) {
+  c.fillStyle = color;
+  c.fillRect(x, y, w, h);
+}
+const happyMac = [
+  '  1111111111111111  ',
+  '  1              1  ',
+  '  1 111111111111 1  ',
+  '  1 1          1 1  ',
+  '  1 1  1    1  1 1  ',
+  '  1 1  1    1  1 1  ',
+  '  1 1          1 1  ',
+  '  1 1  1    1  1 1  ',
+  '  1 1   1111   1 1  ',
+  '  1 111111111111 1  ',
+  '  1              1  ',
+  '  1 11     11111 1  ',
+  '  1              1  ',
+  '  1111111111111111  ',
+  '   1            1   ',
+  '   11111111111111   ',
+];
+function pixels(c, glyph, cx, cy, step, ink) {
+  glyph.forEach((row, r) =>
+    [...row].forEach((v, i) => {
+      if (v === '1')
+        rect(
+          c,
+          cx + (i - row.length / 2) * step,
+          cy + (r - glyph.length / 2) * step,
+          step + 0.25,
+          step + 0.25,
+          ink
+        );
+    })
+  );
+}
+
+// Measure the three pen strokes once. Dashing a single multi-part path
+// would start writing all three strokes at the same time.
+const strokes = [
+  'M8 158 C71 133 145 52 119 24 C93 -4 48 115 32 214 C42 178 97 97 120 125 C137 145 90 201 120 211 C145 221 181 173 191 151',
+  'M166 179 C233 165 245 115 213 118 C167 120 136 216 196 216 C262 216 373 35 331 18 C298 3 233 216 288 216 C351 217 463 30 423 18 C384 4 330 216 384 216 C412 216 436 179 461 144',
+  'M504 123 C459 107 423 211 471 214 C515 218 546 119 505 119 C482 119 511 173 559 144',
+].map((d, i, paths) => {
+  const curve = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  curve.setAttribute('d', d);
+  // Paint completed strokes together so their joins fade at the same brightness.
+  const complete = new Path2D(paths.slice(0, i + 1).join(' '));
+  return { path: new Path2D(d), curve, length: curve.getTotalLength(), complete };
+});
+
+function hello(c, { pen, dot, opacity }) {
+  c.save();
+  c.globalAlpha = opacity;
+  c.translate(710, 552);
+  c.rotate(-0.066);
+  c.scale(1.62, 1.62);
+  c.translate(-311, -127);
+  c.strokeStyle = c.fillStyle = '#fffbed';
+  c.lineWidth = 16.5;
+  c.lineCap = c.lineJoin = 'round';
+  c.shadowColor = 'rgba(240,255,239,.65)';
+  c.shadowBlur = 18;
+  const done = Math.floor(pen);
+  if (done) c.stroke(strokes[done - 1].complete);
+  if (pen > done) {
+    const { path, curve, length } = strokes[done];
+    const distance = (pen - done) * length;
+    c.setLineDash([distance, length]);
+    c.stroke(path);
+    // A small, brighter spot travels with the tip of the pen.
+    const tip = curve.getPointAtLength(distance);
+    c.shadowColor = '#fff6dc';
+    c.shadowBlur = 30;
+    c.beginPath();
+    c.arc(tip.x, tip.y, 8.5, 0, Math.PI * 2);
+    c.fill();
+  }
+  if (dot > 0) {
+    c.beginPath();
+    c.arc(563, 212, 13 * dot, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+}
+function align(c, value, x, y, size, options = {}) {
+  c.textAlign = options.align || 'left';
+  c.textBaseline = 'middle';
+  c.font = (options.weight || '500') + ' ' + size + 'px ' + (options.font || 'Outfit, Arial, sans-serif');
+  c.fillStyle = options.color || '#11110f';
+  c.fillText(value, x, y);
+}
+function desktop(c, title) {
+  const paper = '#efede4',
+    ink = '#141311';
+  rect(c, 0, 0, W, H, paper);
+  c.fillStyle = '#46433f';
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 8;
+  const t = tile.getContext('2d');
+  rect(t, 0, 0, 4, 4, ink);
+  rect(t, 4, 4, 4, 4, ink);
+  c.fillStyle = c.createPattern(tile, 'repeat');
+  c.fillRect(0, 0, W, H);
+  rect(c, 0, 0, W, 94, ink);
+  rect(c, 0, 0, W, 88, paper);
+  pixels(c, happyMac, 113, 48, 4, ink);
+  align(c, 'File     Edit     View     Special', 193, 49, 46, { weight: '600' });
+  align(c, 'duskriver', 1340, 49, 45, { align: 'right', weight: '600' });
+  rect(c, 74, 129, 1320, 891, ink);
+  rect(c, 60, 116, 1320, 891, ink);
+  rect(c, 67, 123, 1306, 877, paper);
+  for (let line = 0; line < 6; line++) rect(c, 150, 134 + 10 * line, 1200, 4, ink);
+  rect(c, 86, 136, 48, 47, ink);
+  rect(c, 92, 142, 36, 35, paper);
+  c.font = '600 44px Outfit,Arial,sans-serif';
+  const tw = c.measureText(title).width;
+  rect(c, 720 - tw / 2 - 22, 125, tw + 44, 66, paper);
+  align(c, title, 720, 158, 44, { align: 'center', weight: '600' });
+  rect(c, 62, 195, 1315, 6, ink);
+}
+function showImage(c, image, title) {
+  desktop(c, title);
+  rect(c, 68, 201, 1304, 799, '#0b0c0c');
+  if (image?.naturalWidth) c.drawImage(image, 68, 201, 1304, 799);
+}
+function repoView(c, idx) {
+  const r = repos[idx];
+  desktop(c, 'Open Source');
+  align(c, r.owner + ' / ' + (r.slug || r.name), 130, 320, 69, { weight: '600' });
+  rect(c, 130, 386, 1180, 5, '#211f1c');
+  r.notes.forEach((text, i) => {
+    const y = 518 + i * 178;
+    rect(c, 129, y - 30, 78, 56, '#22201e');
+    rect(c, 129, y - 44, 35, 16, '#22201e');
+    rect(c, 135, y - 24, 66, 44, '#e8e5dc');
+    align(c, text, 250, y, 54);
+    align(c, r.links[i][0], 1290, y, 38, { font: 'Mono,monospace', align: 'right' });
+  });
+  rect(c, 130, 823, 1180, 4, '#211f1c');
+  align(c, 'github.com / ' + r.owner + ' / ' + (r.slug || r.name), 130, 902, 41, { font: 'Mono,monospace' });
+}
+function outro(c) {
+  const mail = [
+    '1111111111111111111',
+    '1100000000000000011',
+    '1010000000000000101',
+    '1001000000000001001',
+    '1000100000000010001',
+    '1000010000000100001',
+    '1000001000001000001',
+    '1000000111110000001',
+    '1000000000000000001',
+    '1000000000000000001',
+    '1000000000000000001',
+    '1000000000000000001',
+    '1111111111111111111',
+  ];
+  c.save();
+  c.shadowColor = 'rgba(255,237,204,.54)';
+  c.shadowBlur = 14;
+  pixels(c, mail, 720, 470, 18, '#fff3da');
+  align(c, 'Say hello.', 720, 747, 105, {
+    align: 'center',
+    color: '#fff5e3',
+    font: '"Times New Roman",serif',
+    weight: '400',
+  });
+  c.restore();
+}
+
+export function makeDisplay(onChange) {
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const c = canvas.getContext('2d', { alpha: false });
+  const images = {};
+  let last = '';
+  function invalidate() {
+    last = '';
+    onChange();
+  }
+  function load(sources) {
+    for (const [key] of projects.flatMap((p) => p.shots)) {
+      const img = new Image();
+      img.onload = invalidate;
+      images[key] = img;
+      img.src = sources?.[key] || 'assets/' + key + '.webp';
+    }
+  }
+  offline.then(load);
+  document.fonts.ready.then(invalidate);
+  function draw({ mode, frame, repo, language, greeting }) {
+    const id = greeting
+      ? [mode, greeting.pen, greeting.dot, greeting.opacity].join('|')
+      : [mode, frame, repo, language].join('|');
+    if (id === last) return false;
+    last = id;
+    rect(c, 0, 0, W, H, '#000');
+    if (mode === 'hello') hello(c, greeting);
+    if (mode === 'boot') pixels(c, happyMac, 720, 540, 22, '#f9f4de');
+    if (mode === 'music' || mode === 'game') {
+      const project = projects[mode === 'music' ? 0 : 1];
+      const key = project.shots[frame][0];
+      showImage(c, images[key], mode === 'music' ? 'nsh-music' : 'The Long Watch');
+    }
+    if (mode === 'source') repoView(c, repo);
+    if (mode === 'about') outro(c);
+    return true;
+  }
+  return { canvas, draw };
+}

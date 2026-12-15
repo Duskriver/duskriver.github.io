@@ -1,0 +1,4 @@
+site/dist/fonts/*-license.txt -text
+site/dist/main.js linguist-generated=true
+site/dist/offline.js linguist-generated=true
+site/dist/assets/night-data.js linguist-generated=true

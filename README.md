@@ -1,0 +1,65 @@
+# duskriver · 唐磊
+
+以 3D 麦金塔为主角的中英双语作品集。滚轮或触控滑动驱动镜头靠近软驱、移向曲面屏、展示作品，再拉远到联系方式。反向滚动可以回放整个过程。
+
+[访问网站](https://duskriver.github.io/) · [GitHub Pages 发布仓库](https://github.com/Duskriver/duskriver.github.io)
+
+## 预览
+
+在项目根目录执行 `npm run dev`，打开[本地预览](http://127.0.0.1:4173/)。只预览已打包页面时，电脑有 Node.js 即可。端口占用时运行 `npm run dev -- --port 4174`。
+
+- 点击底部进度条，或按左右方向键、Page Up 和 Page Down 跳转章节。点击左上角的电脑图标可回到首页。Home 和 End 分别回到开头和结尾。
+- 点击麦金塔屏幕可以进入作品、放大项目实机图或切换开源仓库。大图支持左右方向键，按 Esc 关闭。
+- 点击左上墙面的照片，或用 Tab 选中后按 Enter。点击照片可看下一张，也可使用两侧箭头、键盘左右键或左右滑动循环浏览。移动鼠标时照片会随指针轻微倾斜。点击背景、右上角的关闭按钮或按 Esc，当前照片会飞回墙上。再次打开时继续浏览，刷新页面后从第 1 张开始。切换时相纸轻晃，在侧面对着镜头的一刻换图。相册左上角可关闭默认开启的音效。
+- 点击鼠标线右侧木托上的《星河之下》，卡片会飞到屏幕中央。移动鼠标或用手指拖动可以转动卡片，双击切换近景，滚轮或双指缩放。点击背景、右上角的关闭按钮或按 Esc 可放回卡片。
+- 键盘操作时，按 Tab 选中卡片，再按 Enter 打开。方向键改变倾角，空格暂停或继续星空动画，Enter 切换近景，R 复位。开启「减少动态效果」时，卡片直接居中并静止。
+- 右下角可开启背景音乐和开机声。右上角可切换中英文，浏览器会记住语言选择。
+- 首页屏幕循环手写 `hello.`。系统开启「减少动态效果」时显示完整字样，并直接切换到各章固定机位。完整运镜使用 WebGL 2，无 WebGL 时用平面屏幕展示同样的项目内容。
+
+## 修改和发布
+
+首次修改脚本前运行 `npm ci`。更改源码或替换截图后运行 `npm run build`，再运行 `npm test`。后者检查文件引用、章节锚点、实机图、开源链接和镜头曲线。
+
+| 文件 | 用途 |
+| --- | --- |
+| [site/dist/index.html](site/dist/index.html) 和 [style.css](site/dist/style.css) | 双语文案、链接、排版和响应式适配，直接编辑后刷新 |
+| [site/src/data.js](site/src/data.js) | 章节位置、实机图清单、仓库与贡献链接 |
+| [site/src/app.js](site/src/app.js) | 滚动、章节跳转、键盘、音频和图集 |
+| [site/src/direction.js](site/src/direction.js) | 手写节奏、镜头关键帧、转场停靠区间和曲线插值 |
+| [site/src/display.js](site/src/display.js) | 手写笔迹、开机画面与屏幕内容 |
+| [site/src/scene.js](site/src/scene.js) | 透视相机、软盘轨迹和屏幕点击判定 |
+| [site/src/desk.js](site/src/desk.js) | 书桌物件、墙上照片的阴影、接触阴影和横竖屏摆放 |
+| [album.js](site/src/album.js)、[photo.js](site/src/photo.js) 和 [chimes.js](site/src/chimes.js) | 相册顺序与加载、照片材质、晃动换片和音效 |
+| [card.js](site/src/card.js) 和 [card-view.js](site/src/card-view.js) | 卡片材质、投影、点击区域和鼠标、触屏、键盘交互 |
+| [flight.js](site/src/flight.js)、[projection.js](site/src/projection.js) 和 [aperture.js](site/src/aperture.js) | 拿起和放回的轨迹、相机跟拍、焦点和背景虚化 |
+| [night.js](site/src/night.js) 和 [night.webp](site/src/night.webp) | 《星河之下》的高斯泼溅、星光动画和桌面封面 |
+| [site/src/studio.js](site/src/studio.js) | 墙面、窗影、木纹、灯光和材质 |
+| [site/ARTWORK.md](site/ARTWORK.md) | 三维模型、材质、字体、项目画面和音效来源 |
+| [site/tools/radio.py](site/tools/radio.py) | 背景曲合成脚本。仅重新生成音频时需要 Python、NumPy、SciPy 与 FFmpeg |
+
+将 [site/dist](site/dist) 内所有文件原样放入静态托管目录即可上线。保留 `assets` 和 `fonts` 子目录。构建命令会更新 `main.js`、本地文件模式的图片副本 `offline.js` 和 Three.js 许可证。HTTP 预览直接加载 WebP 和 JPEG，无需额外下载图片副本。发布后姓名、邮箱和 GitHub 资料将公开显示。
+
+墙上相册按 [assets/photos](site/dist/assets/photos) 下的 `1.jpg` 至 `9.jpg` 顺序展示。网络预览先加载第 1 张，进入相册时预载相邻两张。发布后九张照片都可公开访问。开启「减少动态效果」时照片直接切换，无 WebGL 时使用 CSS 变换实现相同的晃动动作。
+
+卡片封面随 `main.js` 一起打包。鼠标移入、键盘聚焦或触屏点按卡片时才加载 `assets/night-data.js`（约 6.2 MiB）。实时星空需要 WebGL 2 和浮点颜色缓冲。设备不支持或加载失败时，卡片会保留封面，仍可拿起、倾斜和放回。
+
+## 更新线上网站
+
+私有仓库 `Duskriver/duskriver-web` 保存源码。公开仓库 `Duskriver/duskriver.github.io` 从 `main` 分支根目录发布。完成构建和测试后，检查并提交本次修改（包括 `site/dist`），再在项目根目录执行以下命令。
+
+```sh
+git push origin main
+git subtree push --prefix=site/dist git@github.com:Duskriver/duskriver.github.io.git main
+```
+
+第二条命令只推送已提交的 `site/dist` 内容。涉及该目录的提交信息与作者信息也会公开。仅推送私有仓库不会更新网站。
+
+## 内容依据
+
+个人简介结合了本人提供的信息和 [Duskriver 的 GitHub 简介](https://github.com/Duskriver)。第一人称措辞由本站撰写，可按个人口吻调整。
+
+- [nsh-music](https://github.com/Duskriver/nsh-music) 的说明和截图依据 [Native Shell 应用案例](https://nsh.dev/zh-CN/apps/nsh-music/)。
+- [《长夜守望者》](https://github.com/eiddiedev/gamejam_mj) 标注共同作者。参与内容参考了[寻路优化](https://github.com/eiddiedev/gamejam_mj/commit/14f6ca55a5e9141ad7f2c9ba01e52cf84af69bbc)和[渲染修复](https://github.com/eiddiedev/gamejam_mj/commit/4df803c8afe9375fa0b0740c4cef4f2f88943f76)。
+- NSH 展示已合并的[键盘焦点](https://github.com/longbridge/nsh/pull/5774)和[翻译检查](https://github.com/longbridge/nsh/pull/3521)改动。
+- MyGo 部分展示 [MyGo Music 封面加载问题](https://github.com/egoist/mygo-music/issues/18)和[长音频内存问题](https://github.com/egoist/mygo-music/issues/19)的复现记录，另附 MyGo 框架链接。
+- dsh-opencode 使用本人仓库的完整名称 [dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go)。
