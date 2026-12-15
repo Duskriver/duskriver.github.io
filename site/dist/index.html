@@ -236,7 +236,7 @@
       <div class="shot-frame"><img alt="" /></div>
       <div class="shots"></div>
     </dialog>
-    <dialog id="night-view" aria-label="星河之下" data-label="Under the Stars">
+    <dialog id="night-view" aria-label="星河之下" data-label="Under the Stars" aria-describedby="night-stack">
       <div
         class="card-gesture"
         tabindex="0"
@@ -245,6 +245,10 @@
         aria-label="银河下，两只鹿望着雪丘上的圣诞树。移动鼠标或拖动改变视角，双击切换近景，按 Esc 放回。"
         data-label="Two deer by a Christmas tree beneath the galaxy. Move or drag to tilt, double-click to zoom, Escape to put back."
       ></div>
+      <p id="night-stack">
+        Three.js <span>·</span> WebGPU / WebGL 2 <span>·</span> TSL <span>·</span>
+        <span data-en="3D Gaussian Splatting">3D 高斯泼溅</span>
+      </p>
       <button type="button" class="put-back" aria-label="放回桌面" data-label="Put back on desk">
         <svg><use href="#close" /></svg>
       </button>

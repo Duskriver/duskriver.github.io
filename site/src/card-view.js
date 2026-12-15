@@ -258,7 +258,7 @@ export function cardViewer(id, reduce, prepare, interrupt, invalidate, album) {
         document.body.style.setProperty('--picked', ease(0.025, 0.245, view.progress));
         document.body.style.setProperty('--rack', ease(0.1, 0.75, view.progress));
         close.style.opacity = ease(0.32, 0.68, view.progress);
-        if (album || pdf) dialog.style.setProperty('--controls', ease(0.54, 0.88, view.progress));
+        dialog.style.setProperty('--controls', ease(0.54, 0.88, view.progress));
       }
       view.settled = view.progress === 1;
       if (!up && !view.progress) {
