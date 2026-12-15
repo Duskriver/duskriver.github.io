@@ -45,14 +45,15 @@
 
 ## 更新线上网站
 
-私有仓库 `Duskriver/duskriver-web` 保存源码。公开仓库 `Duskriver/duskriver.github.io` 从 `main` 分支根目录发布。完成构建和测试后，检查并提交本次修改（包括 `site/dist`），再在项目根目录执行以下命令。
+源码和网站均已公开。提交修改后，在项目根目录运行以下命令即可触发自动部署。
 
 ```sh
 git push origin main
-git subtree push --prefix=site/dist git@github.com:Duskriver/duskriver.github.io.git main
 ```
 
-第二条命令只推送已提交的 `site/dist` 内容。涉及该目录的提交信息与作者信息也会公开。仅推送私有仓库不会更新网站。
+[Deploy portfolio](https://github.com/Duskriver/duskriver-web/actions/workflows/deploy.yml) 会在每次推送到 `main` 时安装依赖、构建并测试。通过后，工作流将 `site/dist` 同步到 [Pages 仓库](https://github.com/Duskriver/duskriver.github.io) 的 `main` 分支，再核对[线上版本](https://duskriver.github.io/version.txt)是否与源码提交一致。构建或测试失败时，线上版本保持不变。也可以在工作流页面选择 `main` 手动运行。
+
+请在源码仓库中修改网站。直接编辑发布仓库的文件可能在下一次同步时被覆盖。部署使用 `production` 环境中的 `PAGES_DEPLOY_KEY`，对应发布仓库的可写部署密钥。该环境仅允许 `main` 分支发布。
 
 ## 内容依据
 

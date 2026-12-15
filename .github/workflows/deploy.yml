@@ -1,0 +1,69 @@
+name: Deploy portfolio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.repository == 'Duskriver/duskriver-web' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: production
+      url: https://duskriver.github.io/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Check out the public website
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Duskriver/duskriver.github.io
+          ref: main
+          path: website
+          ssh-key: ${{ secrets.PAGES_DEPLOY_KEY }}
+          persist-credentials: true
+
+      - name: Publish the tested files
+        run: |
+          rsync -a --delete --exclude='.git' --exclude='/CNAME' site/dist/ website/
+          cd website
+          echo "$GITHUB_SHA" > version.txt
+          touch .nojekyll
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Deploy Duskriver/duskriver-web@$GITHUB_SHA"
+            git push origin HEAD:main
+          fi
+
+      - name: Verify the live version
+        run: |
+          for attempt in {1..30}; do
+            url="https://duskriver.github.io/version.txt?sha=$GITHUB_SHA&attempt=$attempt"
+            if [[ "$(curl -fsS --max-time 10 "$url")" == "$GITHUB_SHA" ]]; then
+              echo "Verified https://duskriver.github.io/ at $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::GitHub Pages did not serve the expected version in time."
+          exit 1
