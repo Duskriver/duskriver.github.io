@@ -56,6 +56,7 @@ const strokes = [
 });
 
 function hello(c, { pen, dot, opacity }) {
+  const scale = c.canvas.width / W;
   c.save();
   c.globalAlpha = opacity;
   c.translate(710, 552);
@@ -66,7 +67,7 @@ function hello(c, { pen, dot, opacity }) {
   c.lineWidth = 16.5;
   c.lineCap = c.lineJoin = 'round';
   c.shadowColor = 'rgba(240,255,239,.65)';
-  c.shadowBlur = 18;
+  c.shadowBlur = 18 * scale;
   const done = Math.floor(pen);
   if (done) c.stroke(strokes[done - 1].complete);
   if (pen > done) {
@@ -77,7 +78,7 @@ function hello(c, { pen, dot, opacity }) {
     // A small, brighter spot travels with the tip of the pen.
     const tip = curve.getPointAtLength(distance);
     c.shadowColor = '#fff6dc';
-    c.shadowBlur = 30;
+    c.shadowBlur = 30 * scale;
     c.beginPath();
     c.arc(tip.x, tip.y, 8.5, 0, Math.PI * 2);
     c.fill();
@@ -129,6 +130,7 @@ function showImage(c, image, title) {
   desktop(c, title);
   rect(c, 68, 201, 1304, 799, '#0b0c0c');
   if (image?.naturalWidth) c.drawImage(image, 68, 201, 1304, 799);
+  else pixels(c, happyMac, 720, 600, 12, '#f9f4de');
 }
 function repoView(c, idx) {
   const r = repos[idx];
@@ -175,44 +177,66 @@ function outro(c) {
   c.restore();
 }
 
-export function makeDisplay(onChange) {
+function surface(scale) {
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W * scale;
+  canvas.height = H * scale;
   const c = canvas.getContext('2d', { alpha: false });
+  c.scale(scale, scale);
+  return c;
+}
+
+export function makeDisplay(onChange, compactWriting = false) {
+  const screen = surface(1);
+  // Only handwriting is uploaded every frame. Use a separate smaller texture
+  // for that animation, retaining full resolution for the close-up artwork.
+  const writing = compactWriting ? surface(0.5) : screen;
   const images = {};
+  const retryAt = {};
   let last = '';
   function invalidate() {
     last = '';
     onChange();
   }
-  function load(sources) {
-    for (const [key] of projects.flatMap((p) => p.shots)) {
-      const img = new Image();
-      img.onload = invalidate;
-      images[key] = img;
+  function load(key, priority) {
+    if (images[key] || retryAt[key] > performance.now()) return;
+    const img = new Image();
+    images[key] = img;
+    img.fetchPriority = priority;
+    img.decoding = 'async';
+    img.onload = invalidate;
+    img.onerror = () => {
+      retryAt[key] = performance.now() + 5000;
+      delete images[key];
+    };
+    offline.then((sources) => {
       img.src = sources?.[key] || 'assets/' + key + '.webp';
-    }
+    });
   }
-  offline.then(load);
   document.fonts.ready.then(invalidate);
-  function draw({ mode, frame, repo, language, greeting }) {
+  function draw({ mode, frame, repo, language, greeting, t }) {
+    // Start downloading during the approach, before the CRT switches modes.
+    if (t > 0.05 && (mode === 'hello' || mode === 'boot')) load(projects[0].shots[0][0], 'high');
+    if (mode === 'music' && t > 3.1) load(projects[1].shots[0][0], 'low');
     const id = greeting
       ? [mode, greeting.pen, greeting.dot, greeting.opacity].join('|')
       : [mode, frame, repo, language].join('|');
     if (id === last) return false;
     last = id;
+    const c = mode === 'hello' ? writing : screen;
     rect(c, 0, 0, W, H, '#000');
     if (mode === 'hello') hello(c, greeting);
     if (mode === 'boot') pixels(c, happyMac, 720, 540, 22, '#f9f4de');
     if (mode === 'music' || mode === 'game') {
       const project = projects[mode === 'music' ? 0 : 1];
       const key = project.shots[frame][0];
+      load(key, 'high');
+      for (const [other] of project.shots) load(other, 'low');
       showImage(c, images[key], mode === 'music' ? 'nsh-music' : 'The Long Watch');
     }
     if (mode === 'source') repoView(c, repo);
     if (mode === 'about') outro(c);
     return true;
   }
-  return { canvas, draw };
+  return { canvas: screen.canvas, writing: writing.canvas, draw };
 }

@@ -16,10 +16,11 @@ export function createScene(canvas, invalidate) {
     powerPreference: 'high-performance',
   });
   if (!context) throw Error('WebGL 2 unavailable');
-  const display = makeDisplay(invalidate);
+  const display = makeDisplay(invalidate, true);
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.setClearColor(0, 0);
   const texture = new T.CanvasTexture(display.canvas);
+  const writing = new T.CanvasTexture(display.writing);
   texture.generateMipmaps = true;
   texture.anisotropy = 4;
   const scene = new T.Scene(),
@@ -102,7 +103,10 @@ export function createScene(canvas, invalidate) {
     const live = crt.material.uniforms;
     live.live.value = focus;
     live.signal.value = pulse;
-    if (display.draw(state)) texture.needsUpdate = true;
+    if (display.draw(state)) {
+      live.art.value = state.mode === 'hello' ? writing : texture;
+      live.art.value.needsUpdate = true;
+    }
     camera.updateMatrixWorld();
     const card = print.compose(state.card, state.language);
     const picture = photo(state.photo);

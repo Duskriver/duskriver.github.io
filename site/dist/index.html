@@ -14,7 +14,7 @@
     <meta property="og:description" content="把软盘插进麦金塔。来看看我的音乐播放器、游戏和开源项目。" />
     <link rel="icon" type="image/svg+xml" href="assets/mac.svg" />
     <link rel="stylesheet" href="style.css" />
-    <script src="main.js" defer></script>
+    <script src="main.js" defer fetchpriority="high"></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -58,6 +58,12 @@
     <main>
       <div id="stage">
         <canvas id="world" aria-hidden="true"></canvas>
+        <picture class="opening" aria-hidden="true">
+          <source media="(max-aspect-ratio: 0.64)" srcset="assets/intro-phone.webp" />
+          <source media="(max-aspect-ratio: 1.08)" srcset="assets/intro-tablet.webp" />
+          <source media="(max-aspect-ratio: 1.54)" srcset="assets/intro-compact.webp" />
+          <img src="assets/intro-wide.webp" alt="" fetchpriority="high" />
+        </picture>
         <div class="shade"></div>
         <div class="fallback" hidden>
           <div class="shell">

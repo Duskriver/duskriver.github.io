@@ -32,9 +32,10 @@ function loft(sections, color, steps) {
   sections.forEach((section, i) => {
     const ring = outline(section, steps);
     const n = ring.length;
+    const tint = rgb(color, section[6]);
     ring.forEach((v, j) => {
       points.push(v.x, v.y, section[3]);
-      shade.push(...rgb(color, section[6]));
+      shade.push(...tint);
       uv.push(j / n, i / (sections.length - 1));
       if (i) {
         const a = (i - 1) * n + j,
@@ -79,18 +80,31 @@ export function print(w, h, tex, x, y, z, rx = 0, ry = 0, rz = 0) {
 // into a single mesh. Key legends use one more draw call for the whole keyboard.
 export class Parts {
   pieces = [];
+  boxes = new Map();
   add(geo, color) {
     if (color !== undefined) {
       const col = rgb(color),
         data = new Float32Array(geo.attributes.position.count * 3);
-      for (let i = 0; i < data.length; i += 3) data.set(col, i);
+      for (let i = 0; i < data.length; i += 3) {
+        data[i] = col[0];
+        data[i + 1] = col[1];
+        data[i + 2] = col[2];
+      }
       geo.setAttribute('color', new T.BufferAttribute(data, 3));
     }
     this.pieces.push(geo.index ? geo.toNonIndexed() : geo);
   }
   box(w, h, d, r, x, y, z, c = abs, rx = 0, ry = 0) {
-    const geo = r ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d);
-    this.add(geo.rotateX(rx).rotateY(ry).translate(x, y, z), c);
+    // The vent slots repeat over a hundred times. Build their bevels only once.
+    const key = [w, h, d, r, rx, ry].join('/');
+    if (!this.boxes.has(key)) {
+      const base = r ? new RoundedBoxGeometry(w, h, d, r <= 0.003 ? 1 : 2, r) : new T.BoxGeometry(w, h, d);
+      if (rx) base.rotateX(rx);
+      if (ry) base.rotateY(ry);
+      this.boxes.set(key, base);
+    }
+    const geo = new T.BufferGeometry().copy(this.boxes.get(key));
+    this.add(geo.translate(x, y, z), c);
   }
   cable(list, radius, color, segments = 96) {
     const curve = new T.CatmullRomCurve3(list.map((x) => new T.Vector3(...x)));
@@ -98,6 +112,7 @@ export class Parts {
   }
   mesh(tex) {
     const geometry = mergeGeometries(this.pieces);
+    this.boxes.clear();
     for (const piece of this.pieces) piece.dispose();
     return new T.Mesh(geometry, plastic(tex));
   }

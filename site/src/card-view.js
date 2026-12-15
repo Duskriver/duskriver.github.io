@@ -41,18 +41,18 @@ export function cardViewer(reduce, prepare, interrupt, invalidate, album) {
   }
   function hover(on) {
     hovering = on;
-    if (on) prepare();
+    if (on) prepare(false);
     invalidate();
   }
   opener.addEventListener('pointerenter', () => hover(true));
   opener.addEventListener('pointerleave', () => hover(false));
-  opener.addEventListener('focus', prepare);
+  opener.addEventListener('focus', () => prepare(false));
   opener.addEventListener('click', (event) => {
     if (dialog.open || !view.available) return;
     keyboard = event.detail === 0;
     startHover = view.hover;
     interrupt();
-    prepare();
+    prepare(true);
     previous = performance.now();
     up = true;
     paused = hovering = false;

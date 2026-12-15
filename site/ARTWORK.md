@@ -4,7 +4,7 @@
 
 [机身与外设](src/machine.js)由 Three.js 几何体、轮廓放样和路径曲线生成。键帽、软盘标签、机身铭牌和图标用 Canvas 或 SVG 绘制。外形参考了 [RR Auction 的早期 Macintosh 实物照片](https://www.rrauction.com/auctions/lot-detail/350975307346061-apple-macintosh-128kmacintosh-plus-1mb-computer-user-upgraded-with-original-hardware-and-boxes/)。成品只包含本站实现的模型与材质，尺寸和外设为画面效果做了调整。
 
-[灯光、阴影和玻璃](src/studio.js)使用自定义着色器。[开机与项目画面](src/display.js)绘入 1440 × 1080 纹理，贴在双向弯曲的玻璃上。屏幕菜单为装饰。可交互区域包括整块玻璃、项目标题下方的视图切换按钮与放大按钮。
+[灯光、阴影和玻璃](src/studio.js)使用自定义着色器。[开机与项目画面](src/display.js)绘入 1440 × 1080 纹理，贴在双向弯曲的玻璃上。WebGL 模式下，循环手写动画单独使用 720 × 540 纹理。四张开场预览截取自本站三维场景的第一帧。屏幕菜单为装饰。可交互区域包括整块玻璃、项目标题下方的视图切换按钮与放大按钮。
 
 ## 书桌
 

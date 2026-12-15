@@ -17,12 +17,20 @@ export function albumViewer(invalidate, play) {
     closing = false,
     travel;
   const state = { index: 0, images: [] };
+  // Keep the wall print visible until the original is ready, even on slow links.
+  const preview = new Image();
+  preview.onload = () => {
+    state.images[0] ??= preview;
+    invalidate();
+  };
+  preview.onerror = () => load(0);
+  preview.src = __WALL_PREVIEW__;
   const number = (i) => String(i).padStart(2, '0');
   function showNumber() {
     count.textContent = number(current + 1) + ' / ' + number(photos.length);
   }
   function load(i) {
-    if (state.images[i] || loading.has(i)) return;
+    if ((state.images[i] && state.images[i] !== preview) || loading.has(i)) return;
     const img = new Image();
     loading.add(i);
     img.onload = () => {
@@ -42,8 +50,9 @@ export function albumViewer(invalidate, play) {
       img.src = sources?.[photos[i]] || 'assets/' + photos[i];
     });
   }
-  function prepare() {
-    load(0);
+  function prepare(open) {
+    load(current);
+    if (!open) return;
     load(wrap(current - 1));
     load(wrap(current + 1));
   }
@@ -89,7 +98,7 @@ export function albumViewer(invalidate, play) {
         current = target;
         play('snap');
         showNumber();
-        prepare();
+        prepare(true);
       }
       if ((rewind && elapsed <= 0) || elapsed >= shakeDuration) {
         target = current;
@@ -103,7 +112,6 @@ export function albumViewer(invalidate, play) {
     view.animating ||= elapsed !== undefined || (pending !== current && !!state.images[pending]);
     if (dialog.open) dialog.setAttribute('aria-busy', String(pending !== target && !state.images[pending]));
   }
-  load(0);
   showNumber();
   return {
     frame,

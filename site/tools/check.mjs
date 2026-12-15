@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { scenes, projects, repos, photos } from '../src/data.js';
 import { cuts, end, helloAt, lens, restAt, signal } from '../src/direction.js';
 import { flight, followPrint, photoSize, changeAt, shake, shakeDuration, photoTilt } from '../src/flight.js';
@@ -25,11 +26,12 @@ for (const [i, scene] of scenes.entries()) {
 }
 
 const staticFiles = new Set([
-  ...values(html, /(?:src|href|content)="((?:assets\/|fonts\/|style\.css|main\.js)[^"]*)"/g),
+  ...values(html, /(?:src|srcset|href|content)="((?:assets\/|fonts\/|style\.css|main\.js)[^"]*)"/g),
   ...values(css, /url\(["']?([^"')]+)["']?\)/g),
   'three-license.txt',
   'offline.js',
   'assets/night-data.js',
+  'assets/night.webp',
 ]);
 const embedded = JSON.parse(offline.trim().split('window.portfolioImages=')[1].slice(0, -1));
 assert(html.includes('aria-controls="photo-view"') && html.includes('id="photo-open"'));
@@ -77,12 +79,22 @@ const emails = values(html, /href="mailto:([^"]+)"/g);
 assert(emails.length >= 2 && emails.every((addr) => addr === 'duskriverdev@gmail.com'));
 assert(!/<(?:link|script|img|audio)\s[^>]*(?:src|href)="https?:/i.test(html));
 
-// A complete, deferred star field and an embedded first frame for file://.
+// Keep the opening shot small and the original prints available offline.
+const main = await read('main.js');
+assert(gzipSync(main).length < 210 * 1024, 'Keep large assets out of the startup bundle');
+const previews = [...staticFiles].filter((path) => path.startsWith('assets/intro-'));
+assert.equal(previews.length, 4);
+for (const path of previews) assert((await stat(url(path))).size < 32 * 1024, path);
+assert(!main.includes(embedded[photos[0]]));
+const cover = await readFile(new URL('../src/night.webp', import.meta.url));
+assert.deepEqual(await readFile(url('assets/night.webp')), cover);
+assert.equal(embedded.night, 'data:image/webp;base64,' + cover.toString('base64'));
+assert(!main.includes(embedded.night));
+
+// The complete star field is deferred until the card is opened.
 const payload = (await read('assets/night-data.js')).match(/^window\.duskriverNight="([\w+/]+=*)";\s*$/);
 assert(payload);
 assert.equal(Buffer.from(payload[1], 'base64').length, 304991 * 16);
-const cover = await readFile(new URL('../src/night.webp', import.meta.url));
-assert((await read('main.js')).includes('data:image/webp;base64,' + cover.toString('base64')));
 assert(html.includes('aria-controls="night-view"') && html.includes('id="night-open"'));
 for (const p of [0, 1]) {
   const pose = flight(p);

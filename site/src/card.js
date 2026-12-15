@@ -5,7 +5,12 @@ import { makeArt } from './machine.js';
 import { ease } from './direction.js';
 import { aspect, developNight, loadNight } from './night.js';
 import { fly, track } from './projection.js';
-import poster from './night.webp';
+import { offline } from './images.js';
+
+export const poster = __CARD_PREVIEW__;
+export function fullPoster() {
+  return offline.then((sources) => sources?.night || 'assets/night.webp');
+}
 
 const width = 1.12,
   margin = 0.037,
@@ -123,7 +128,6 @@ function paper(invalidate) {
   });
 }
 
-export { poster };
 export function makePrint(renderer, scene, camera, stand, invalidate) {
   const print = new T.Mesh(new RoundedBoxGeometry(width, height, 0.034, 4, 0.017), paper(invalidate));
   const ink = [imprint(false), imprint(true)];
@@ -139,9 +143,23 @@ export function makePrint(renderer, scene, camera, stand, invalidate) {
     renderer.extensions.has('EXT_color_buffer_float') ||
     renderer.extensions.has('EXT_color_buffer_half_float');
 
-  // Do not fetch several MB of splats until someone approaches or opens the print.
-  function prepare() {
-    if (!supported || loading || night || failed) return;
+  // Hover warms up the full cover. Only an actual open needs the star field.
+  let coverRequested = false;
+  function prepare(open) {
+    if (!coverRequested) {
+      coverRequested = true;
+      fullPoster().then((src) => {
+        new T.TextureLoader().load(src, (tex) => {
+          tex.anisotropy = 4;
+          const preview = uniforms.cover.value;
+          uniforms.cover.value = tex;
+          if (uniforms.live.value === preview) uniforms.live.value = tex;
+          preview.dispose();
+          invalidate();
+        }, undefined, () => { coverRequested = false; });
+      });
+    }
+    if (!open || !supported || loading || night || failed) return;
     loading = true;
     loadNight()
       .then((data) => developNight(renderer, data))

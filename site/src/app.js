@@ -6,7 +6,7 @@ import { cardViewer } from './card-view.js';
 import { albumViewer } from './album.js';
 import { chimes } from './chimes.js';
 import { flatPhoto } from './photo.js';
-import { poster } from './card.js';
+import { poster, fullPoster } from './card.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -14,6 +14,7 @@ const world = $('#world'),
   stage = $('#stage'),
   modal = $('dialog'),
   player = $('audio');
+let opening = $('.opening');
 const portrait = matchMedia('(max-aspect-ratio:1.08)');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 function freeze() {
@@ -25,7 +26,7 @@ const musicButton = $('footer .sound');
 let effects = true;
 const play = chimes(() => (effects ? audioContext : null));
 const album = albumViewer(update, play);
-const viewer = cardViewer(reduce, () => scene?.prepareCard?.(), freeze, update);
+const viewer = cardViewer(reduce, (open) => scene?.prepareCard?.(open), freeze, update);
 const wall = cardViewer(reduce, album.prepare, freeze, update, album);
 const viewing = () => viewer.active || wall.active;
 const panelElements = $$('.panel');
@@ -254,7 +255,13 @@ function currentScene(time) {
   return 'about';
 }
 
+let lastPanelTime, lastPanelProgress;
 function showPanels(time, card) {
+  // Writing and pointer movement do not change the chapter controls.
+  if (active !== -1 && lastPanelTime === time && lastPanelProgress === card.progress) return;
+  lastPanelTime = time;
+  lastPanelProgress = card.progress;
+  if (time > 0 && !stage.classList.contains('exploring')) stage.classList.add('exploring');
   const opacity = [
     ease(0.58, 0.13, time),
     ease(2.19, 2.48, time) * ease(3.65, 3.46, time),
@@ -363,6 +370,15 @@ function run(now) {
     reduced: reduce.matches,
     intro,
   });
+  if (opening) {
+    const still = opening;
+    opening = null;
+    if (reduce.matches || time || world.hidden || !still.querySelector('img').naturalWidth) still.remove();
+    else {
+      still.style.opacity = 0;
+      setTimeout(() => still.remove(), 200);
+    }
+  }
   if (
     card.animating ||
     photo.animating ||
@@ -499,6 +515,11 @@ function useFallback() {
   world.hidden = true;
   const open = $('#night-open');
   open.style.backgroundImage = 'url(' + poster + ')';
+  open.addEventListener('click', () => {
+    fullPoster().then((src) => {
+      open.style.backgroundImage = 'url(' + src + '), url(' + poster + ')';
+    });
+  }, { once: true });
   const flat = $('.fallback');
   flat.hidden = false;
   const display = makeDisplay(update);
