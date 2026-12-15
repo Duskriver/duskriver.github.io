@@ -77,11 +77,12 @@ export function createScene(canvas, invalidate) {
     camera.projectionMatrix.elements[8] = 1 - 2 * u;
     camera.projectionMatrix.elements[9] = 2 * v - 1;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-    const focus = ease(1.78, 2.53, t) * ease(8.38, 7.66, t);
+    const focus = ease(1.78, 2.53, t) * ease(10.38, 9.66, t);
     light.intensity.value = 1 - 0.53 * focus;
     light.spill.value = focus;
-    light.quiet.value = 0.64 * focus + 0.73 * ease(8.01, 8.59, t);
-    light.warmth.value = 1 - 0.66 * ease(1.97, 2.74, t) * ease(4.39, 3.6, t) - 0.65 * ease(5.68, 6.67, t);
+    light.quiet.value = 0.64 * focus + 0.73 * ease(10.01, 10.59, t);
+    light.warmth.value = 1 - 0.66 * ease(1.97, 2.74, t) * ease(4.39, 3.6, t)
+      - 0.65 * ease(5.68, 6.67, t) * ease(8.41, 7.6, t);
     disk.visible = t > 0.14 && t < 1.57;
     if (disk.visible) {
       const lift = ease(0.25, 0.98, t),

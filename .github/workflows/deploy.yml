@@ -3,6 +3,8 @@ name: Deploy portfolio
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -10,7 +12,7 @@ permissions:
 
 concurrency:
   group: portfolio-production
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   deploy:
@@ -29,6 +31,10 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Refresh GitHub contributions and stars
+        run: npm run sync:github
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm run build
       - run: npm test
 
@@ -57,9 +63,12 @@ jobs:
 
       - name: Verify the live version
         run: |
+          # Scheduled runs can change the stats without changing the source SHA.
           for attempt in {1..30}; do
-            url="https://duskriver.github.io/version.txt?sha=$GITHUB_SHA&attempt=$attempt"
-            if [[ "$(curl -fsS --max-time 10 "$url")" == "$GITHUB_SHA" ]]; then
+            query="run=$GITHUB_RUN_ID&attempt=$attempt"
+            url="https://duskriver.github.io/version.txt?$query"
+            if [[ "$(curl -fsS --max-time 10 "$url")" == "$GITHUB_SHA" ]] &&
+              curl -fsS --max-time 10 "https://duskriver.github.io/main.js?$query" | cmp -s - site/dist/main.js; then
               echo "Verified https://duskriver.github.io/ at $GITHUB_SHA"
               exit 0
             fi

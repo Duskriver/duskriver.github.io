@@ -18,7 +18,7 @@
 
 ## 修改和发布
 
-构建使用 Node.js 20.9 或更高版本，线上使用 Node.js 24。首次修改脚本前运行 `npm ci`。更改源码或替换截图后运行 `npm run build`，再运行 `npm test`。后者检查文件引用、首屏资源大小、章节锚点、实机图、开源链接和镜头曲线。
+构建推荐使用与线上一致的 Node.js 24。首次修改脚本前运行 `npm ci`。更改源码或替换截图后运行 `npm run build`，再运行 `npm test`。后者检查文件引用、首屏资源大小、章节锚点、实机图、开源链接、PR 统计和镜头曲线。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -45,6 +45,14 @@
 
 打开卡片时才加载 `assets/night-data.js`（约 6.2 MiB）。实时星空需要 WebGL 2 和浮点颜色缓冲。设备不支持或加载失败时，卡片会保留封面，仍可拿起、倾斜和放回。
 
+## 自动更新 GitHub 统计
+
+GitHub Actions 在推送到 `main`、手动发布和每 6 小时的定时任务中运行 [同步脚本](site/tools/sync-github.mjs)。脚本读取 dsh-opencode-go 的 GitHub 星数，并分页查询 Duskriver 在 longbridge/nsh 的所有 PR，按 GitHub 的合并时间字段统计已合并数量。每个已合并的 PR 按标题匹配一个分类，未匹配的归入 Other。分类为估算，不影响总数。
+
+构建直接读取 [统计快照](site/src/github-stats.json)，浏览器无需请求 GitHub。定时任务只在发布文件有变化时提交到 Pages 仓库，不改动源码仓库。查询失败或结果不完整时会停止发布并保留线上版本。若公开源码仓库连续 60 天没有活动，[GitHub 可能暂停定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)，可在 Actions 中重新启用。
+
+本地需要刷新快照时运行 `npm run sync:github && npm run build && npm test`。普通本地构建和测试可离线使用已有快照。
+
 ## 更新线上网站
 
 源码和网站均已公开。提交修改后，在项目根目录运行以下命令即可触发自动部署。
@@ -62,7 +70,7 @@ git push origin main
 个人简介结合了本人提供的信息和 [Duskriver 的 GitHub 简介](https://github.com/Duskriver)。第一人称措辞由本站撰写，可按个人口吻调整。
 
 - [nsh-music](https://github.com/Duskriver/nsh-music) 的说明和截图依据 [Native Shell 应用案例](https://nsh.dev/zh-CN/apps/nsh-music/)。
-- [《长夜守望者》](https://github.com/eiddiedev/gamejam_mj) 标注共同作者。参与内容参考了[寻路优化](https://github.com/eiddiedev/gamejam_mj/commit/14f6ca55a5e9141ad7f2c9ba01e52cf84af69bbc)和[渲染修复](https://github.com/eiddiedev/gamejam_mj/commit/4df803c8afe9375fa0b0740c4cef4f2f88943f76)。
-- NSH 展示已合并的[键盘焦点](https://github.com/longbridge/nsh/pull/5774)和[翻译检查](https://github.com/longbridge/nsh/pull/3521)改动。
-- MyGo 部分展示 [MyGo Music 封面加载问题](https://github.com/egoist/mygo-music/issues/18)和[长音频内存问题](https://github.com/egoist/mygo-music/issues/19)的复现记录，另附 MyGo 框架链接。
-- dsh-opencode 使用本人仓库的完整名称 [dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go)。
+- [《长夜守望者》](https://github.com/eiddiedev/gamejam_mj) 的[演示视频](https://www.bilibili.com/video/BV1qNCwzfECv/)发布在 B 站。参与内容参考了[寻路优化](https://github.com/eiddiedev/gamejam_mj/commit/14f6ca55a5e9141ad7f2c9ba01e52cf84af69bbc)和[渲染修复](https://github.com/eiddiedev/gamejam_mj/commit/4df803c8afe9375fa0b0740c4cef4f2f88943f76)。
+- nsh 的[全部 PR](https://github.com/longbridge/nsh/pulls?q=is%3Apr+author%3ADuskriver)和[已合并 PR](https://github.com/longbridge/nsh/pulls?q=is%3Apr+author%3ADuskriver+is%3Amerged)均按 GitHub 作者 Duskriver 筛选。
+- [公开协作记录](CONTRIBUTIONS.md)列出 MyGo Music 的问题复现、EDReading 的 3D 阅读排版、oil-oil/codex 的脚本清理和其他公开 PR 与 Issue。
+- [Agent 工具](https://duskriver.github.io/#agent)单独展示 [dsh-opencode-go](https://github.com/Duskriver/dsh-opencode-go) 的控制台、用量趋势和会话界面。点击星标可查看 GitHub 加星记录，放大后上下滚动可查看完整长图。

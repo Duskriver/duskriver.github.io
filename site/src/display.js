@@ -126,27 +126,39 @@ function desktop(c, title) {
   align(c, title, 720, 158, 44, { align: 'center', weight: '600' });
   rect(c, 62, 195, 1315, 6, ink);
 }
-function showImage(c, image, title) {
+function showImage(c, image, title, agentFrame) {
   desktop(c, title);
   rect(c, 68, 201, 1304, 799, '#0b0c0c');
-  if (image?.naturalWidth) c.drawImage(image, 68, 201, 1304, 799);
+  if (image?.naturalWidth && agentFrame !== undefined) {
+    // Frame the dashboard or usage chart on the CRT. The gallery shows the full page.
+    const w = image.naturalWidth, h = w * 799 / 1304;
+    const y = agentFrame === 1 ? (image.naturalHeight - h) * 0.23 : 0;
+    c.drawImage(image, 0, y, w, h, 68, 201, 1304, 799);
+  } else if (image?.naturalWidth) c.drawImage(image, 68, 201, 1304, 799);
   else pixels(c, happyMac, 720, 600, 12, '#f9f4de');
 }
 function repoView(c, idx) {
   const r = repos[idx];
   desktop(c, 'Open Source');
-  align(c, r.owner + ' / ' + (r.slug || r.name), 130, 320, 69, { weight: '600' });
+  const project = r.owner + ' / ' + (r.slug || r.name);
+  const right = { font: 'Mono,monospace', align: 'right' };
+  align(c, project, 130, 320, 69, { weight: '600' });
+  if (r.summary) align(c, r.summary, 1290, 320, 40, right);
   rect(c, 130, 386, 1180, 5, '#211f1c');
-  r.notes.forEach((text, i) => {
-    const y = 518 + i * 178;
+  const rows = r.mergedGroups
+    ? r.mergedGroups.map(([area, count]) => [area, count + (count === 1 ? ' PR' : ' PRs')])
+    : r.notes.map((text, i) => [text, r.links[i][0]]);
+  rows.forEach(([text, label], i) => {
+    const y = 607 + (i - (rows.length - 1) / 2) * Math.min(178, 420 / rows.length);
     rect(c, 129, y - 30, 78, 56, '#22201e');
     rect(c, 129, y - 44, 35, 16, '#22201e');
     rect(c, 135, y - 24, 66, 44, '#e8e5dc');
     align(c, text, 250, y, 54);
-    align(c, r.links[i][0], 1290, y, 38, { font: 'Mono,monospace', align: 'right' });
+    align(c, label, 1290, y, 38, right);
   });
   rect(c, 130, 823, 1180, 4, '#211f1c');
-  align(c, 'github.com / ' + r.owner + ' / ' + (r.slug || r.name), 130, 902, 41, { font: 'Mono,monospace' });
+  align(c, 'github.com / ' + project, 130, 902, 41, { font: 'Mono,monospace' });
+  if (r.author) align(c, '@' + r.author, 1290, 902, 38, right);
 }
 function outro(c) {
   const mail = [
@@ -218,6 +230,7 @@ export function makeDisplay(onChange, compactWriting = false) {
     // Start downloading during the approach, before the CRT switches modes.
     if (t > 0.05 && (mode === 'hello' || mode === 'boot')) load(projects[0].shots[0][0], 'high');
     if (mode === 'music' && t > 3.1) load(projects[1].shots[0][0], 'low');
+    if (mode === 'source' && t > 7.1) load(projects[2].shots[0][0], 'low');
     const id = greeting
       ? [mode, greeting.pen, greeting.dot, greeting.opacity].join('|')
       : [mode, frame, repo, language].join('|');
@@ -227,12 +240,12 @@ export function makeDisplay(onChange, compactWriting = false) {
     rect(c, 0, 0, W, H, '#000');
     if (mode === 'hello') hello(c, greeting);
     if (mode === 'boot') pixels(c, happyMac, 720, 540, 22, '#f9f4de');
-    if (mode === 'music' || mode === 'game') {
-      const project = projects[mode === 'music' ? 0 : 1];
+    const project = projects.find((p) => p.id === mode);
+    if (project) {
       const key = project.shots[frame][0];
       load(key, 'high');
       for (const [other] of project.shots) load(other, 'low');
-      showImage(c, images[key], mode === 'music' ? 'nsh-music' : 'The Long Watch');
+      showImage(c, images[key], project.name[1], mode === 'agent' ? frame : undefined);
     }
     if (mode === 'source') repoView(c, repo);
     if (mode === 'about') outro(c);

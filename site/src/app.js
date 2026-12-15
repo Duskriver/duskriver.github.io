@@ -83,12 +83,15 @@ function select(root, n) {
 }
 
 const chapterButtons = scenes.map((s, i) => button($('.chapters'), '', () => seek(i)));
+const agentStars = projects.find((p) => p.id === 'agent').stars;
+$('#agent .stars span').textContent = agentStars;
 function setLang(n) {
   language = n;
   document.documentElement.lang = tr('zh-CN', 'en');
   document.title = tr('duskriver — 唐磊', 'duskriver — Tang Lei');
   $('.language').textContent = tr('EN', '中');
   $('.language').setAttribute('aria-label', tr('Switch to English', '切换到中文'));
+  $('#agent .stars').setAttribute('aria-label', tr(`GitHub 上有 ${agentStars} 颗星`, `${agentStars} GitHub stars`));
   for (const [el, zh, en] of translations) el.textContent = tr(zh, en);
   for (const [el, zh, en] of labels) el.setAttribute('aria-label', tr(zh, en));
   for (const [i, b] of chapterButtons.entries()) b.setAttribute('aria-label', name(i));
@@ -111,12 +114,12 @@ function updateRepo(n) {
   $('#source .desc').textContent = r.description[language];
   const links = $('#source .actions');
   links.replaceChildren();
-  for (const [caption, url] of r.related ? [...r.links, r.related] : r.links) {
+  for (const [caption, url, en = caption] of r.related ? [...r.links, r.related] : r.links) {
     const a = document.createElement('a');
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = caption;
+    a.textContent = tr(caption, en);
     links.append(a);
   }
   update();
@@ -142,6 +145,8 @@ function fillShots(root, project) {
 function showSlide() {
   const [file, zh, en] = dialogProject.shots[shot];
   const image = $('img', modal);
+  modal.dataset.project = dialogProject.id;
+  $('.shot-frame', modal).scrollTop = 0;
   $('#shot-title').textContent = dialogProject.name[language];
   image.src = 'assets/' + file + '.webp';
   image.alt = dialogProject.name[language] + ' · ' + tr(zh, en);
@@ -252,6 +257,7 @@ function currentScene(time) {
   if (time < cuts[2]) return 'music';
   if (time < cuts[3]) return 'game';
   if (time < cuts[4]) return 'source';
+  if (time < cuts[5]) return 'agent';
   return 'about';
 }
 
@@ -267,7 +273,8 @@ function showPanels(time, card) {
     ease(2.19, 2.48, time) * ease(3.65, 3.46, time),
     ease(4.17, 4.39, time) * ease(5.78, 5.59, time),
     ease(6.21, 6.48, time) * ease(7.82, 7.57, time),
-    ease(8.02, 8.58, time),
+    ease(8.2, 8.46, time) * ease(9.82, 9.57, time),
+    ease(10.02, 10.58, time),
   ];
   for (let i = 0; i < opacity.length; i++) {
     const el = panelElements[i],
@@ -276,10 +283,10 @@ function showPanels(time, card) {
     el.style.setProperty('--dy', (1 - a) * (time < scenes[i].at ? 25 : -25) + 'px');
     el.inert = a < 0.35;
   }
-  stage.style.setProperty('--right', Math.max(opacity[1], opacity[3], opacity[4]));
-  stage.style.setProperty('--left', opacity[2]);
+  stage.style.setProperty('--right', Math.max(opacity[1], opacity[3], opacity[5]));
+  stage.style.setProperty('--left', Math.max(opacity[2], opacity[4]));
   stage.style.setProperty('--transition', 1 - Math.max(...opacity));
-  const index = time < 0.73 ? 0 : time < cuts[2] ? 1 : time < cuts[3] ? 2 : time < cuts[4] ? 3 : 4;
+  const index = time < 0.73 ? 0 : Math.max(1, scenes.findIndex((s) => s.id === mode));
   if (index !== active) {
     active = index;
     for (const [i, b] of chapterButtons.entries()) {
@@ -288,7 +295,7 @@ function showPanels(time, card) {
     }
     const prompt = $('.continue span');
     prompt.textContent =
-      active === 4
+      active === scenes.length - 1
         ? tr('回到开头', 'Back to start')
         : active === 0
           ? portrait.matches
@@ -298,7 +305,7 @@ function showPanels(time, card) {
   }
   for (const [i, b] of chapterButtons.entries()) {
     const start = i === 1 ? 0.73 : cuts[i];
-    const next = i === 4 ? end : cuts[i + 1];
+    const next = cuts[i + 1] ?? end;
     const fraction = i === 0 ? 1 : clamp((time - start) / (next - start));
     b.style.setProperty('--part', 100 * fraction + '%');
   }
@@ -329,22 +336,24 @@ function run(now) {
   py = mix(py, y, 1 - Math.exp(-dt * 5));
   if (old < 1.51 && t >= 1.51) foley();
   const time = reduce.matches ? scenes[closest(t)].at : t;
-  const deskVisible = world.hidden ? time < 0.36 : time < 1.15 || time > 8.38;
+  const deskVisible = world.hidden ? time < 0.36 : time < 1.15 || time > 10.38;
   const card = viewer.frame(now, dt, deskVisible && !modal.open && !wall.active);
   const photo = wall.frame(now, dt, deskVisible && !modal.open && !viewer.active);
   const previousMode = mode;
   mode = currentScene(time);
   if (mode !== previousMode) manualShot = null;
-  const auto =
-    mode === 'music' ? Number(time > 3.02) : mode === 'game' ? (time > 5.39 ? 2 : Number(time > 5.02)) : 0;
+  let auto = 0;
+  if (mode === 'music') auto = Number(time > 3.02);
+  if (mode === 'game') auto = time > 5.39 ? 2 : Number(time > 5.02);
+  if (mode === 'agent') auto = time > 9.32 ? 2 : Number(time > 8.99);
   if (mode === 'source') {
-    const selected = manualRepo ?? (time > 7.32 ? 2 : Number(time > 6.99));
+    const selected = manualRepo ?? [6.97, 7.18, 7.41].filter((at) => time > at).length;
     if (selected !== repo) updateRepo(selected);
   }
   const frame = manualShot ?? auto;
   if (shot !== frame || mode !== previousMode) {
     shot = frame;
-    if (mode === 'music' || mode === 'game') select($('#' + mode + ' .shots'), shot);
+    if (projects.some((p) => p.id === mode)) select($('#' + mode + ' .shots'), shot);
   }
   showPanels(time, wall.active ? photo : card);
   introStart ??= now;
@@ -502,7 +511,8 @@ document.documentElement.addEventListener('pointerleave', () => {
   update();
 });
 function activateScreen() {
-  if (mode === 'music' || mode === 'game') inspect(projects[mode === 'music' ? 0 : 1]);
+  const project = projects.find((p) => p.id === mode);
+  if (project) inspect(project);
   else if (mode === 'source') chooseRepo((repo + 1) % repos.length);
   else if (mode === 'about') $('.email a').click();
   else seek(1);

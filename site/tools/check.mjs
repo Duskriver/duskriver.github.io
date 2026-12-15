@@ -29,6 +29,7 @@ const staticFiles = new Set([
   ...values(html, /(?:src|srcset|href|content)="((?:assets\/|fonts\/|style\.css|main\.js)[^"]*)"/g),
   ...values(css, /url\(["']?([^"')]+)["']?\)/g),
   'three-license.txt',
+  'dsh-opencode-go-license.txt',
   'offline.js',
   'assets/night-data.js',
   'assets/night.webp',
@@ -44,6 +45,11 @@ for (const [i, path] of photos.entries()) {
   assert.equal(jpeg.readUInt16BE(), 0xffd8);
   assert.equal(embedded[path], 'data:image/jpeg;base64,' + jpeg.toString('base64'), 'Rebuild ' + path);
 }
+assert.deepEqual(projects.map((p) => p.id), ['music', 'game', 'agent']);
+assert.equal(cuts.length, scenes.length);
+const agent = projects.find((p) => p.id === 'agent');
+assert(Number.isSafeInteger(agent.stars) && agent.stars >= 0);
+assert(html.includes('href="' + agent.url + '/stargazers"'));
 for (const p of projects) {
   assert(html.includes('href="' + p.url + '"'));
   for (const [name, zh, en] of p.shots) {
@@ -59,11 +65,22 @@ for (const p of projects) {
 }
 assert.deepEqual(
   repos.map((r) => r.name),
-  ['nsh', 'mygo', 'dsh-opencode-go']
+  ['nsh', 'mygo', 'EDReading', 'codex']
 );
 for (const repo of repos) {
-  assert.equal(repo.notes.length, repo.links.length);
-  for (const [, address] of repo.links) {
+  if (repo.mergedGroups) {
+    const counts = repo.mergedGroups.map(([, count]) => count);
+    assert(counts.every((n) => Number.isInteger(n) && n >= 0));
+    const merged = counts.reduce((sum, n) => sum + n, 0);
+    assert.equal(repo.summary, `${merged} merged PRs`);
+    assert.equal(repo.links[1][0], `已合并 (${merged})`);
+    assert.equal(repo.links[1][2], `Merged (${merged})`);
+    const queries = repo.links.map(([, address]) => new URL(address).searchParams.get('q'));
+    assert.deepEqual(queries, ['is:pr author:Duskriver', 'is:pr author:Duskriver is:merged']);
+  } else {
+    assert.equal(repo.notes.length, repo.links.length);
+  }
+  for (const [, address] of repo.related ? [...repo.links, repo.related] : repo.links) {
     const gh = new URL(address);
     assert.equal(gh.origin, 'https://github.com');
     assert(gh.pathname.startsWith('/' + repo.owner + '/' + (repo.slug || repo.name)));
@@ -220,7 +237,7 @@ console.log(
     staticFiles.size +
     ' local assets, ' +
     scenes.length +
-    ' chapters, both project galleries, 9 wall photos, 3 repositories, handwriting, the star field, card flight, photo shake and camera continuity at ' +
+    ' chapters, 3 project galleries, 9 wall photos, 4 repositories, handwriting, the star field, card flight, photo shake and camera continuity at ' +
     sizes.length +
     ' aspect ratios.'
 );

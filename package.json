@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "node site/tools/serve.mjs",
     "start": "node site/tools/serve.mjs",
-    "test": "node --check site/dist/main.js && node site/tools/check.mjs",
+    "sync:nsh": "npm run sync:github",
+    "sync:github": "node site/tools/sync-github.mjs",
+    "test": "node --check site/dist/main.js && node --test site/tools/sync-github.test.mjs && node site/tools/check.mjs",
     "build": "node site/tools/build.mjs"
   },
   "dependencies": {

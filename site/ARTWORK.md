@@ -18,6 +18,8 @@
 
 ## 作品实机图
 
+- agent-0.webp 至 agent-2.webp 依次来自 [dsh-opencode-go 的截图目录](https://github.com/Duskriver/dsh-opencode-go/tree/c8dbcd67ec23e27c82427727480ca5d8bfbe6515/assets/readme) 中的 console-overview.png、console-usage.png 和 dsh-desktop-overview.png，按原比例转为 WebP。附[原仓库许可证](dist/dsh-opencode-go-license.txt)。
+
 - music-0.webp 和 music-1.webp 分别取自 [NSH 展示的音乐库](https://nsh.dev/apps/nsh-music/preview0.png)与[播放界面](https://nsh.dev/apps/nsh-music/preview1.png)。
 - the-long-watch.webp 来自合作项目的[标题画面](https://github.com/eiddiedev/gamejam_mj/blob/main/assets/cinematics/vigil_title.webp)。watermill-day.webp 和 charcoal-kilns-night.webp 来自[地图截图](https://github.com/eiddiedev/gamejam_mj/tree/main/design/maps)。
 
