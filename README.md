@@ -28,7 +28,11 @@ Three.js r187 的 `WebGPURenderer` 使用同一套 TSL 节点渲染 WebGPU 和 W
 
 构建推荐使用与线上一致的 Node.js 24。首次修改脚本前运行 `npm ci`。更改源码或替换截图后运行 `npm run build`，再运行 `npm test`。后者检查文件引用、首屏资源大小、章节锚点、实机图、开源链接、PR 统计和镜头曲线。
 
-修改简历后，在装有 Chrome 和中文字体的电脑上运行 `npm run build:resume`，从同一份打印稿导出 PDF 和高清贴图。再运行 `npm run build` 更新桌面缩略图和离线资源。
+首次使用时运行 `npm run build:resume`，用 Chrome 打开根目录生成的 `简历编辑器.html`，点击文字即可修改。浏览器会在本地暂存草稿，用「保存可编辑副本」把修改另存为独立文件。「刷新星数」会同时查询两个 GitHub 仓库并更新统计日期，PR 数量需另外核对。「导出 PDF」打开打印对话框，选择 A4 和「另存为 PDF」即可。
+
+如需同步到作品集，用「下载网页稿」导出只读版，替换 `site/src/resume.html`。编辑器留在本地，不会打包进 `site/dist`。
+
+修改简历后，在装有 Chrome 和中文字体的电脑上运行 `npm run build:resume`，从同一份打印稿导出 PDF、高清贴图并重新生成根目录的编辑器。再运行 `npm run build` 更新桌面缩略图和离线资源。
 
 | 文件 | 用途 |
 | --- | --- |

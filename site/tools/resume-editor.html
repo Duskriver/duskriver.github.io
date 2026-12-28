@@ -1,0 +1,148 @@
+<style data-editor>
+@media screen{
+  body{padding-top:72px;min-width:210mm}
+  nav{position:fixed;inset:0 0 auto;z-index:2;background:#fff;border-bottom:1px solid #dcdfe3}
+  nav>div{width:210mm;margin:auto;display:flex;align-items:center;gap:8px;height:48px}
+  nav b{font-size:15px;margin-right:auto}
+  nav p{width:210mm;margin:auto;display:flex;justify-content:space-between;color:#56616c;font-size:12px;padding-bottom:7px}
+  nav button{font:inherit;cursor:pointer;border-radius:6px;background:white;border:1px solid #d6d8db;padding:4px 12px}
+  nav button:hover{background:#f0f4f8}
+  nav #print{background:#161b20;border-color:#161b20;color:white}
+  #fit{color:#186547;font-weight:600}
+  #fit.warn{color:#b13c16}
+  [contenteditable]{cursor:text;border-radius:2px;min-width:1em;scroll-margin-top:100px}
+  [contenteditable]:hover,[contenteditable]:focus{background:#eff5fb;outline:2px solid #eff5fb}
+  main a,main a:hover{cursor:text;text-decoration:none}
+  main a:not([contenteditable]){user-select:text}
+}
+@media print{nav{display:none!important}}
+</style>
+<nav data-editor aria-label="编辑工具">
+  <div>
+    <b>简历编辑</b>
+    <button id="reset">恢复原稿</button>
+    <button id="refresh">刷新星数</button>
+    <button id="source" title="另存只读 HTML，用于更新网站">下载网页稿</button>
+    <button id="save">保存可编辑副本</button>
+    <button id="print">导出 PDF</button>
+  </div>
+  <p><span id="feedback" role="status">点击文字直接修改，草稿自动保存在当前浏览器。按住 ⌘ 或 Ctrl 点击可打开链接。</span><span id="fit"></span></p>
+</nav>
+<script data-editor>
+(() => {
+  const $ = id => document.getElementById(id);
+  const main = document.querySelector('main');
+  const message = value => $('feedback').textContent = value;
+  const original = document.documentElement.cloneNode(true);
+  const selectors = [
+    'h1','h2 b','h2 span','header p','address span','time','article h3 a:first-child',
+    'h3 b','h3 span','.stars strong','li','small','h4','.skills p','.award span','.game-qr span'
+  ].join(',');
+  const fields = [...main.querySelectorAll(selectors)];
+  const key = 'resume-draft:' + location.pathname + ':' + main.innerHTML;
+  function measure() {
+    const last = main.lastElementChild.getBoundingClientRect();
+    const used = last.bottom - main.getBoundingClientRect().top;
+    const free = (297 - used * 25.4 / 96);
+    const overflow = main.scrollWidth > main.clientWidth + 1;
+    $('fit').classList.toggle('warn', free < 10 || overflow);
+    $('fit').textContent = overflow ? '文字超出页宽' : free < 0.5 ? '超出一页，请精简文案' :
+      'A4 单页 · 页底剩余 ' + Math.floor(free) + ' mm';
+  }
+  function persist() {
+    measure();
+    try {
+      localStorage.setItem(key, JSON.stringify(fields.map(f => f.innerHTML)));
+      message('草稿已保存在本机浏览器。换设备前请保存可编辑副本。');
+    } catch {
+      message('浏览器无法保存草稿，请使用「保存可编辑副本」。');
+    }
+  }
+  // Only restore inline formatting and links already present in the original.
+  const links = new Set([...main.querySelectorAll('a')].map(a => a.href));
+  function restore(field, html) {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    for (const el of t.content.querySelectorAll('*')) {
+      if (!['STRONG','B','I','U','BR','A'].includes(el.tagName)) {
+        el.replaceWith(el.textContent);
+        continue;
+      }
+      for (const attr of [...el.attributes]) {
+        if (el.tagName !== 'A' || attr.name !== 'href' || !links.has(el.href)) el.removeAttribute(attr.name);
+      }
+    }
+    field.replaceChildren(t.content);
+  }
+  try {
+    const draft = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(draft) && draft.length === fields.length && draft.every(x => typeof x === 'string')) {
+      fields.forEach((field,i) => restore(field,draft[i]));
+      message('已恢复本机草稿。点击文字编辑，按 ⌘S 或 Ctrl+S 保存可编辑副本。');
+    }
+  } catch { message('请用「保存可编辑副本」保留修改。'); }
+  for (const field of fields) field.contentEditable = 'true';
+  main.addEventListener('input',persist);
+  main.addEventListener('click',event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault();
+    if (event.metaKey || event.ctrlKey) window.open(link.href,'_blank','noopener');
+  });
+  main.addEventListener('drop',e => e.preventDefault());
+  main.addEventListener('paste',event => {
+    event.preventDefault();
+    document.execCommand('insertText',false,event.clipboardData.getData('text/plain').replace(/[\r\n]+/g,' '));
+  });
+  main.addEventListener('keydown',e => {
+    if (e.key === 'Enter' && !e.isComposing) e.preventDefault();
+  });
+  function download(editable) {
+    const doc = original.cloneNode(true);
+    const page = main.cloneNode(true);
+    page.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    doc.querySelector('main').replaceWith(page);
+    if (!editable) doc.querySelectorAll('[data-editor]').forEach(el => el.remove());
+    const url = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n',doc.outerHTML],{type:'text/html;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = editable ? '简历-可编辑副本.html' : 'resume.html';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),30000);
+  }
+  $('save').onclick = () => download(true);
+  $('source').onclick = () => download(false);
+  $('print').onclick = () => window.print();
+  document.addEventListener('keydown',e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      download(true);
+    }
+  });
+  $('reset').onclick = () => {
+    if (!confirm('恢复到打开此文件时的原稿？当前文件的浏览器草稿将被清除。')) return;
+    try { localStorage.removeItem(key); } catch {}
+    location.reload();
+  };
+  $('refresh').onclick = async () => {
+    $('refresh').disabled = true;
+    message('正在查询 GitHub…');
+    try {
+      const counts = await Promise.all(['Duskriver/dsh-opencode-go','longbridge/nsh'].map(async repo => {
+        const response = await fetch('https://api.github.com/repos/'+repo,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (data.full_name !== repo || !Number.isSafeInteger(data.stargazers_count) || data.stargazers_count < 0) throw Error();
+        return data.stargazers_count;
+      }));
+      main.querySelectorAll('.stars strong').forEach((el,i) => el.textContent = counts[i].toLocaleString('en-US'));
+      main.querySelector('.star-date time').textContent = new Date().toLocaleDateString('sv-SE').replaceAll('-','.');
+      persist();
+      message('已更新两个仓库的星数和日期。PR 数量须单独核对。');
+    } catch { message('无法获取 GitHub 数据，已保留原值。可直接点击星数和日期修改。'); }
+    finally { $('refresh').disabled = false; }
+  };
+  new ResizeObserver(measure).observe(main.lastElementChild);
+  document.fonts.ready.then(measure);
+})();
+</script>

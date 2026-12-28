@@ -1,6 +1,7 @@
 // Re-export the printable source only when the résumé changes.
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const asset = (ext) => fileURLToPath(new URL('../dist/assets/resume.' + ext, import.meta.url));
@@ -16,3 +17,8 @@ try {
 } finally {
   await browser.close();
 }
+
+// Keep editing controls out of the public site and its PDF.
+const source = await readFile(new URL('../src/resume.html', import.meta.url), 'utf8');
+const editor = await readFile(new URL('resume-editor.html', import.meta.url), 'utf8');
+await writeFile(new URL('../../简历编辑器.html', import.meta.url), source.replace('</body>', () => editor + '</body>'));
