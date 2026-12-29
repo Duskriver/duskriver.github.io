@@ -10,11 +10,12 @@ body,h1,h2,h3,h4,p{margin:0}
 body{font:13px/21px "Helvetica Neue","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#141414;background:#f2f3f5;-webkit-font-smoothing:antialiased}
 main{width:210mm;min-height:296.8mm;margin:24px auto 48px;padding:15mm 16mm 0 16mm;background:#fff;box-shadow:0 3px 24px #0001}
 header,section{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start}
-header{grid-template-columns:112px minmax(0,1fr) auto;padding-bottom:14px;border-bottom:1px solid #d6d8db}
+header{grid-template-columns:112px minmax(0,1fr) auto;align-items:center;padding-bottom:12px;border-bottom:1px solid #d6d8db}
+.portrait{display:block;width:64px;margin:0 0 -10px 8px}
 h1{font-size:27px;line-height:32px;letter-spacing:1px}
 header h2{font-size:18px;line-height:26px;font-weight:600}
 header h2 span{font-size:13px;font-weight:500;color:#626262;margin-left:10px}
-header p{margin-top:4px;font-size:12.6px}
+header p{grid-column:1/-1;margin-top:4px;font-size:12.6px}
 header h2 b{font-weight:600}
 address{font-style:normal;font-size:12.2px;line-height:20px;min-width:158px}
 a{color:inherit;text-decoration:none}
@@ -26,7 +27,7 @@ address svg{width:13px;height:13px}
 address a:first-child svg{width:15px;height:15px}
 section{margin-top:30px}
 header+section{margin-top:22px}
-header>div{padding-right:12px}
+header>div{display:grid;grid-template-columns:max-content 1fr;align-items:baseline;column-gap:16px;padding-right:12px}
 header p,li,.skills p,.award span:first-child,h3 span{text-wrap:pretty;overflow-wrap:anywhere}
 header h2 span,.role,time{white-space:nowrap}
 section h2{display:flex;align-items:center;gap:6px;font-size:15.8px;font-weight:600;line-height:23px}
@@ -68,8 +69,12 @@ h4{font-size:13.4px;line-height:22px;color:#282a2e;font-weight:600}
 <body>
 <main>
 <header>
+<img class="portrait" src="portrait.jpg" alt="唐磊的手绘头像">
+<div>
 <h1>唐磊</h1>
-<div><h2><b>全栈开发工程师</b><span>2028 届本科生</span></h2><p>DeepSeek Harness 插件 Owner</p></div>
+<h2><b>全栈开发工程师</b><span>2028 届本科生</span></h2>
+<p>DeepSeek Harness 插件 Owner</p>
+</div>
 <address>
 <a href="https://duskriver.github.io"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><ellipse cx="12" cy="12" rx="4" ry="10"></ellipse><path d="M2 12h20"></path></svg><span>duskriver.github.io</span></a>
 <a href="mailto:duskriverdev@gmail.com"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2"></rect><path d="m3 6 9 7 9-7"></path></svg><span>duskriverdev@gmail.com</span></a>

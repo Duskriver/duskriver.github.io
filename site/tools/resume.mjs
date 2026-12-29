@@ -21,4 +21,7 @@ try {
 // Keep editing controls out of the public site and its PDF.
 const source = await readFile(new URL('../src/resume.html', import.meta.url), 'utf8');
 const editor = await readFile(new URL('resume-editor.html', import.meta.url), 'utf8');
-await writeFile(new URL('../../简历编辑器.html', import.meta.url), source.replace('</body>', () => editor + '</body>'));
+// Keep the editor and its exported copies portable.
+const portrait = await readFile(new URL('../src/portrait.jpg', import.meta.url), 'base64');
+const standalone = source.replace('src="portrait.jpg"', `src="data:image/jpeg;base64,${portrait}"`);
+await writeFile(new URL('../../简历编辑器.html', import.meta.url), standalone.replace('</body>', () => editor + '</body>'));
