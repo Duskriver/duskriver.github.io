@@ -25,7 +25,7 @@ address a:first-child{font-size:16.4px;line-height:24px;font-weight:700;letter-s
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
 address svg{width:13px;height:13px}
 address a:first-child svg{width:15px;height:15px}
-section{margin-top:30px}
+section{margin-top:26px}
 header+section{margin-top:22px}
 header>div{display:grid;grid-template-columns:max-content 1fr;align-items:baseline;column-gap:16px;padding-right:12px}
 header p,li,.skills p,.award span:first-child,h3 span{text-wrap:pretty;overflow-wrap:anywhere}
@@ -33,9 +33,10 @@ header h2 span,.role,time{white-space:nowrap}
 section h2{display:flex;align-items:center;gap:6px;font-size:15.8px;font-weight:600;line-height:23px}
 h3{display:flex;gap:10px;align-items:baseline;font-size:15.4px;line-height:23px;font-weight:600;margin-bottom:3px}
 h3 span{color:#5e6268;font-weight:500;font-size:13.6px}
-article+article{margin-top:21px}
+article+article{margin-top:19px}
 ul{list-style:none;margin:5px 0 0;padding:0}
 li{position:relative;padding-left:14px;margin-top:4px;line-break:strict}
+li.compact{letter-spacing:-.15px}
 li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:#737373}
 strong{font-weight:600}
 li strong,.role{font-weight:600;color:#171717}
@@ -73,7 +74,7 @@ h4{font-size:13.4px;line-height:22px;color:#282a2e;font-weight:600}
 <div>
 <h1>唐磊</h1>
 <h2><b>全栈开发工程师</b><span>2028 届本科生</span></h2>
-<p>DeepSeek Harness 插件 Owner</p>
+<p>Attention Is All You Need</p>
 </div>
 <address>
 <a href="https://duskriver.github.io"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><ellipse cx="12" cy="12" rx="4" ry="10"></ellipse><path d="M2 12h20"></path></svg><span>duskriver.github.io</span></a>
@@ -82,33 +83,35 @@ h4{font-size:13.4px;line-height:22px;color:#282a2e;font-weight:600}
 </address>
 </header>
 <section>
-<div><h2><svg viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"></path></svg><span>项目经历</span></h2><div class="star-date">GitHub Stars<br>截至 <time>2026.12.28</time></div></div>
+<div><h2><svg viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"></path></svg><span>项目经历</span></h2><div class="star-date">GitHub Stars<br>截至 <time>2026.12.29</time></div></div>
 <div>
 <article>
-<h3><a href="https://github.com/Duskriver/dsh-opencode-go">dsh-opencode-go</a><b class="role">项目 Owner</b><span>DeepSeek Harness 插件</span><a class="stars" href="https://github.com/Duskriver/dsh-opencode-go/stargazers" title="GitHub Stars · Duskriver/dsh-opencode-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>543</strong></a></h3>
+<h3><a href="https://github.com/Duskriver/dsh-opencode-go">dsh-opencode-go</a><b class="role">项目 Owner</b><span>DeepSeek Harness 插件</span><a class="stars" href="https://github.com/Duskriver/dsh-opencode-go/stargazers" title="GitHub Stars · Duskriver/dsh-opencode-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>547</strong></a></h3>
 <ul>
-<li>让 OpenCode Go 订阅用户在 DeepSeek Harness 对话中直接调用模型、管理账户。</li>
+<li>DeepSeek Harness（DSH-GO、DSH Bot）的 OpenCode Go 订阅辅助插件。</li>
 <li>自主研发单账号模式与账号池智能路由模式，账号池可智能均衡负载、提高并发。</li>
 <li>独家适配 WebSocket 协议，增量传输，大幅减少网络包体。</li>
-<li>支持管理<strong>最多 20 个账号</strong>，按模型对比用量与费用，模型免配置、智能比价。</li>
+<li>累计处理 130+ 个社区 Issue，持续维护，小功能多到这里写不下。</li>
 </ul>
 <small>TypeScript / Node.js / React / Cordis</small>
 </article>
 <article>
-<h3><a href="https://github.com/longbridge/nsh">longbridge/nsh</a><b class="role">Active Contributor</b><span>跨平台原生 UI 框架 · Rust / TypeScript</span><a class="stars" href="https://github.com/longbridge/nsh/stargazers" title="GitHub Stars · longbridge/nsh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>5,703</strong></a></h3>
+<h3><a href="https://github.com/longbridge/nsh">longbridge/nsh</a><b class="role">Active Contributor</b><span>跨平台原生 UI 框架 · Rust / TypeScript</span><a class="stars" href="https://github.com/longbridge/nsh/stargazers" title="GitHub Stars · longbridge/nsh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>5,865</strong></a></h3>
 <ul>
-<li>批量替换文本时，编辑器会为每个选区重复扫描编辑记录。<br>改用二分查找定位影响选区的操作，减少重复计算。</li>
-<li>在 Apple M5 上批量替换 1 万个选中项，<a href="https://github.com/longbridge/nsh/pull/5730">9 轮测试耗时中位数从 <strong>47.49 ms 降至 8.55 ms</strong></a>。</li>
-<li>另改进了 <a href="https://github.com/longbridge/nsh/pull/5774">macOS 键盘导航</a>、<a href="https://github.com/longbridge/nsh/pull/3905">Android 构建</a>和<a href="https://github.com/longbridge/nsh/pull/3521">多语言校验</a>，累计 <a href="https://github.com/longbridge/nsh/pulls?q=is%3Apr+author%3ADuskriver+is%3Amerged"><strong>65 个 PR 已合并</strong></a>。</li>
-<li>基于 NSH 独立开发网易云音乐客户端 <a href="https://github.com/Duskriver/nsh-music"><strong>NSH Music</strong></a>，入选<a href="https://nsh.dev/zh-CN/apps/nsh-music/">官方应用案例</a>。<br>桌面端、Android 和终端共用 Rust 播放引擎，局域网内跨设备播放同步误差低于 <strong>1 ms</strong>。</li>
+<li><a href="https://github.com/longbridge/nsh/pulls?q=is%3Apr+author%3ADuskriver+is%3Amerged"><strong>65 个 PR 已合并</strong></a>（持续贡献中），涉及 14 个 Rust crate，覆盖 6 个平台后端。</li>
+<li class="compact">渲染优化：在开发 <a href="https://github.com/Duskriver/nsh-music">NSH Music</a> 时发现滚动卡顿，遂优化 macOS 视图遍历和 Objective-C 调用。<br>在 200 Hz、5,945 个节点的调试场景下，<a href="https://github.com/longbridge/nsh/pull/3610">滚动帧率从 <strong>28–31 FPS 提升至 197 FPS</strong></a>。</li>
+<li>算法优化：用二分查找避免重复扫描，<a href="https://github.com/longbridge/nsh/pull/5730">编辑器批量替换 1 万个选中项的耗时<strong>降低 82%</strong></a>。</li>
+<li>构建优化：复用 QuickJS 预生成绑定，跨端切换后<a href="https://github.com/longbridge/nsh/pull/5683">宿主启动耗时从 <strong>71.69 s 降至 4.73 s</strong></a>。</li>
+<li>完善 <a href="https://github.com/longbridge/nsh/pull/5041">Rust 原生扩展</a>、<a href="https://github.com/longbridge/nsh/pull/6567">Shader 渲染</a>、<a href="https://github.com/longbridge/nsh/pull/3913">移动端组件</a>、<a href="https://github.com/longbridge/nsh/pull/3495">国际化</a>和<a href="https://github.com/longbridge/nsh/pull/5162">自动化测试</a>。</li>
 </ul>
+<small>独立开发的音乐客户端 <a href="https://nsh.dev/zh-CN/apps/nsh-music/">NSH Music 入选 NSH 官方应用案例</a>。</small>
 </article>
 <article class="game">
 <div>
 <h3><a href="https://atompie.osgame.org/assets/1258">开源游戏《长夜守望者》</a><span>2.5D 动作生存游戏 · Godot 4</span></h3>
 <ul>
 <li>制作人物角色动作系统、打造光照系统和技能特效、音效制作、粒子动画。</li>
-<li>与另外两名队员在<strong>两周内</strong>完成游戏，参加 2026 开源游戏大赛。</li>
+<li>与另外两名队员在<strong>两周内</strong>完成游戏，参加 2026 开源游戏大赛（评比中）。</li>
 </ul>
 <small>更多游戏 Demo 或场景 Demo 请访问 <a href="https://duskriver.github.io">duskriver.github.io</a></small>
 </div>
@@ -143,6 +146,7 @@ h4{font-size:13.4px;line-height:22px;color:#282a2e;font-weight:600}
 <section>
 <h2><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"></circle><path d="m7.5 14.4-2 7.6 6.5-3 6.5 3-2-7.6"></path></svg><span>荣誉奖项</span></h2>
 <div>
+<p class="award"><span>抖音AI创变者计划「头号玩家」AI游戏创作挑战赛</span><span>最佳热梗创意奖提名</span></p>
 <p class="award"><span>美团 AI Hackathon</span><span>全国 Top 30</span></p>
 <p class="award"><span>全国大学生机器人大赛《机甲大师》步兵对抗赛</span><span>二等奖</span></p>
 <p class="award"><span>“上证杯”2026 全国大学生 ETF 理财规划大赛总决赛</span><span>全国第四名 · 二等奖</span></p>
