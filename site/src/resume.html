@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,h4,p{margin:0}
 body{font:13px/21px "Helvetica Neue","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#141414;background:#f2f3f5;-webkit-font-smoothing:antialiased}
-main{width:210mm;min-height:296.8mm;margin:24px auto 48px;padding:15mm 16mm 0 16mm;background:#fff;box-shadow:0 3px 24px #0001}
+main{width:210mm;min-height:296.8mm;margin:24px auto 48px;padding:12mm 16mm 0 16mm;background:#fff;box-shadow:0 3px 24px #0001}
 header,section{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start}
 header{grid-template-columns:112px minmax(0,1fr) auto;align-items:center;padding-bottom:12px;border-bottom:1px solid #d6d8db}
 .portrait{display:block;width:64px;margin:0 0 -10px 8px}
@@ -25,17 +25,17 @@ address a:first-child{font-size:16.4px;line-height:24px;font-weight:700;letter-s
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
 address svg{width:13px;height:13px}
 address a:first-child svg{width:15px;height:15px}
-section{margin-top:26px}
-header+section{margin-top:22px}
+section{margin-top:20px}
+header+section{margin-top:19px}
 header>div{display:grid;grid-template-columns:max-content 1fr;align-items:baseline;column-gap:16px;padding-right:12px}
 header p,li,.skills p,.award span:first-child,h3 span{text-wrap:pretty;overflow-wrap:anywhere}
 header h2 span,.role,time{white-space:nowrap}
 section h2{display:flex;align-items:center;gap:6px;font-size:15.8px;font-weight:600;line-height:23px}
 h3{display:flex;gap:10px;align-items:baseline;font-size:15.4px;line-height:23px;font-weight:600;margin-bottom:3px}
 h3 span{color:#5e6268;font-weight:500;font-size:13.6px}
-article+article{margin-top:19px}
-ul{list-style:none;margin:5px 0 0;padding:0}
-li{position:relative;padding-left:14px;margin-top:4px;line-break:strict}
+article+article{margin-top:15px}
+ul{list-style:none;margin:4px 0 0;padding:0}
+li{position:relative;padding-left:14px;margin-top:3px;line-break:strict}
 li.compact{letter-spacing:-.15px}
 li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:#737373}
 strong{font-weight:600}
@@ -83,28 +83,34 @@ h4{font-size:13.4px;line-height:22px;color:#282a2e;font-weight:600}
 </address>
 </header>
 <section>
-<div><h2><svg viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"></path></svg><span>项目经历</span></h2><div class="star-date">GitHub Stars<br>截至 <time>2026.12.29</time></div></div>
+<div><h2><svg viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"></path></svg><span>项目经历</span></h2><div class="star-date">GitHub Stars<br>截至 <time>2026.12.30</time></div></div>
 <div>
 <article>
-<h3><a href="https://github.com/Duskriver/dsh-opencode-go">dsh-opencode-go</a><b class="role">项目 Owner</b><span>DeepSeek Harness 插件</span><a class="stars" href="https://github.com/Duskriver/dsh-opencode-go/stargazers" title="GitHub Stars · Duskriver/dsh-opencode-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>547</strong></a></h3>
+<h3><a href="https://github.com/Duskriver/dsh-opencode-go">dsh-opencode-go</a><b class="role">项目 Owner</b><span>DeepSeek Harness 插件</span><a class="stars" href="https://github.com/Duskriver/dsh-opencode-go/stargazers" title="GitHub Stars · Duskriver/dsh-opencode-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>555</strong></a></h3>
 <ul>
 <li>DeepSeek Harness（DSH-GO、DSH Bot）的 OpenCode Go 订阅辅助插件。</li>
 <li>自主研发单账号模式与账号池智能路由模式，账号池可智能均衡负载、提高并发。</li>
 <li>独家适配 WebSocket 协议，增量传输，大幅减少网络包体。</li>
-<li>累计处理 130+ 个社区 Issue，持续维护，小功能多到这里写不下。</li>
+<li>累计处理 130+ 个社区 Issue，根据用户反馈开发用量看板、代理和模型自动配置功能。</li>
 </ul>
 <small>TypeScript / Node.js / React / Cordis</small>
 </article>
 <article>
-<h3><a href="https://github.com/longbridge/nsh">longbridge/nsh</a><b class="role">Active Contributor</b><span>跨平台原生 UI 框架 · Rust / TypeScript</span><a class="stars" href="https://github.com/longbridge/nsh/stargazers" title="GitHub Stars · longbridge/nsh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>5,865</strong></a></h3>
+<h3><a href="https://github.com/longbridge/nsh">longbridge/nsh</a><b class="role">Active Contributor</b><span>跨平台原生 UI 框架 · Rust / TypeScript</span><a class="stars" href="https://github.com/longbridge/nsh/stargazers" title="GitHub Stars · longbridge/nsh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.08 6.35 7.03 1.02-5.05 4.97 1.2 6.99L12 18.02l-6.26 3.31 1.2-6.99-5.05-4.97 7.03-1.02Z"></path></svg><strong>6,037</strong></a></h3>
 <ul>
-<li><a href="https://github.com/longbridge/nsh/pulls?q=is%3Apr+author%3ADuskriver+is%3Amerged"><strong>65 个 PR 已合并</strong></a>（持续贡献中），涉及 14 个 Rust crate，覆盖 6 个平台后端。</li>
+<li>累计提交 78 个 PR，<a href="https://github.com/longbridge/nsh/pulls?q=is%3Apr+author%3ADuskriver+is%3Amerged"><strong>71 个已合并</strong></a>，涉及 14 个 Rust crate，覆盖 6 个平台后端。</li>
 <li class="compact">渲染优化：在开发 <a href="https://github.com/Duskriver/nsh-music">NSH Music</a> 时发现滚动卡顿，遂优化 macOS 视图遍历和 Objective-C 调用。<br>在 200 Hz、5,945 个节点的调试场景下，<a href="https://github.com/longbridge/nsh/pull/3610">滚动帧率从 <strong>28–31 FPS 提升至 197 FPS</strong></a>。</li>
 <li>算法优化：用二分查找避免重复扫描，<a href="https://github.com/longbridge/nsh/pull/5730">编辑器批量替换 1 万个选中项的耗时<strong>降低 82%</strong></a>。</li>
 <li>构建优化：复用 QuickJS 预生成绑定，跨端切换后<a href="https://github.com/longbridge/nsh/pull/5683">宿主启动耗时从 <strong>71.69 s 降至 4.73 s</strong></a>。</li>
 <li>完善 <a href="https://github.com/longbridge/nsh/pull/5041">Rust 原生扩展</a>、<a href="https://github.com/longbridge/nsh/pull/6567">Shader 渲染</a>、<a href="https://github.com/longbridge/nsh/pull/3913">移动端组件</a>、<a href="https://github.com/longbridge/nsh/pull/3495">国际化</a>和<a href="https://github.com/longbridge/nsh/pull/5162">自动化测试</a>。</li>
 </ul>
-<small>独立开发的音乐客户端 <a href="https://nsh.dev/zh-CN/apps/nsh-music/">NSH Music 入选 NSH 官方应用案例</a>。</small>
+</article>
+<article>
+<h3><a href="https://github.com/Duskriver/nsh-music">NSH Music</a><b class="role">独立开发者</b><span>跨平台网易云音乐客户端 · Rust / TSX</span></h3>
+<ul>
+<li><a href="https://nsh.dev/zh-CN/apps/nsh-music/"><strong>入选 NSH 官方应用案例</strong></a>。桌面端、Android 和终端共用 Rust 播放引擎。</li>
+<li>对解码后的 PCM 数据做 FFT 分析，实现 <strong>60 FPS</strong> 实时频谱显示，无需录音权限。</li>
+</ul>
 </article>
 <article class="game">
 <div>

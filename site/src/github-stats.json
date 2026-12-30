@@ -1,16 +1,16 @@
 {
   "nsh": {
-    "submitted": 67,
-    "merged": 65,
+    "submitted": 78,
+    "merged": 71,
     "groups": {
-      "Performance": 14,
-      "Platform & UI": 19,
+      "Performance": 15,
+      "Platform & UI": 20,
       "Build & CLI": 9,
       "Testing & i18n": 9,
-      "Other": 14
+      "Other": 18
     }
   },
   "agent": {
-    "stars": 543
+    "stars": 555
   }
 }
