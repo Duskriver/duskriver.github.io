@@ -121,7 +121,7 @@ assert.deepEqual(await readFile(url('assets/night.webp')), cover);
 assert.equal(embedded.night, 'data:image/webp;base64,' + cover.toString('base64'));
 assert(!main.includes(embedded.night));
 
-// The complete star field is deferred until the card is opened.
+// The star field is a separate background download.
 const payload = (await read('assets/night-data.js')).match(/^window\.duskriverNight="([\w+/]+=*)";\s*$/);
 assert(payload);
 assert.equal(Buffer.from(payload[1], 'base64').length, 304991 * 16);

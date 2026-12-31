@@ -167,9 +167,11 @@ export function makePrint(renderer, scene, camera, stand, invalidate) {
     renderer.getContext().getExtension('EXT_color_buffer_float') ||
     renderer.getContext().getExtension('EXT_color_buffer_half_float');
 
-  // Hover warms up the full cover. Only an actual open needs the star field.
+  // Start the transfer with the desk. Only unpack the points and allocate
+  // GPU resources when the card opens, reusing even an in-flight request.
+  let preload = supported ? loadNight('low').catch(() => null) : null;
   let coverRequested = false;
-  function prepare(open) {
+  async function prepare(open) {
     if (!coverRequested) {
       coverRequested = true;
       fullPoster().then((src) => {
@@ -191,17 +193,17 @@ export function makePrint(renderer, scene, camera, stand, invalidate) {
     }
     if (!open || !supported || loading || night || failed) return;
     loading = true;
-    loadNight()
-      .then((data) => developNight(renderer, data))
-      .then((result) => {
-        night = result;
-        uniforms.live.value = night.texture;
-        invalidate();
-      })
-      .catch((error) => {
-        console.warn('Keeping the printed cover.', error);
-        loading = false;
-      });
+    try {
+      const data = await preload;
+      preload = null;
+      night = await developNight(renderer, data ?? (await loadNight('high')));
+      uniforms.live.value = night.texture;
+      invalidate();
+    } catch (error) {
+      console.warn('Keeping the printed cover.', error);
+    } finally {
+      loading = false;
+    }
   }
 
   function compose(view, language) {

@@ -29,9 +29,10 @@ const span = 2470,
 export const aspect = 0.74;
 
 // One deferred script also works when the static site is opened from file://.
-export function loadNight() {
+export function loadNight(priority) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
+    script.fetchPriority = priority;
     script.src = 'assets/night-data.js';
     script.onload = () => {
       const data = window.duskriverNight;

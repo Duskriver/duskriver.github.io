@@ -38,8 +38,14 @@ async function verify(backend) {
       };
     }
   }, backend);
+  const starField = new URL('assets/night-data.js', url).href;
+  let downloads = 0;
+  page.on('request', (request) => {
+    if (request.url() === starField) downloads++;
+  });
   await page.goto(url);
   await page.locator('#resume-open').waitFor();
+  assert.equal(downloads, backend === '2d' ? 0 : 1, backend + ' star field on initial load');
   const checkBackend = async () =>
     assert.equal(await page.locator('#world').getAttribute('data-backend'), backend);
   await checkBackend();
@@ -125,6 +131,7 @@ async function verify(backend) {
       await page.waitForTimeout(100);
     }
     await frame('zoom');
+    assert.equal(downloads, 1, backend + ' should reuse the background download');
     await close();
   }
   await page.setViewportSize({ width: 390, height: 844 });
